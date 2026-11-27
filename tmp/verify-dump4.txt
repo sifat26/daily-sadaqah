@@ -1,0 +1,19 @@
+28|├ ○ /blood-donors                        2.38 kB         122 kB
+29|├ ○ /donate                              5.61 kB         125 kB
+30|├ ○ /help-requests                       2.31 kB         122 kB
+31|├ ○ /login                               3.72 kB         117 kB
+32|├ ƒ /projects                            182 B          94.1 kB
+33|├ ƒ /projects/[slug]                     182 B          94.1 kB
+34|└ ƒ /transparency                        138 B          87.2 kB
+35|+ First Load JS shared by all            87.1 kB
+36|  ├ chunks/635-2f667b1f77ad8bc0.js       31.5 kB
+37|  ├ chunks/c2305004-dd3ca2113fec27f5.js  53.6 kB
+38|  └ other shared chunks (total)          1.95 kB
+39|
+40|
+41|ƒ Middleware                             27 kB
+42|
+43|○  (Static)   prerendered as static content
+44|ƒ  (Dynamic)  server-rendered on demand
+45|
+46|build-exit=0 

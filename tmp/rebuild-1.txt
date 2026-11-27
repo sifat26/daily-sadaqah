@@ -1,0 +1,120 @@
+  if (path === 'daily-sadaqah/me') {
+    // Signed-out visitors still get a usable preview of the reminder card.
+    const defaultPreference = {
+      id: 'pref_default',
+      projectId: '',
+      amountBdt: 10,
+      enabled: true,
+      reminderTime: '09:00',
+      currentStreak: 0,
+    };
+
+    const user = await getSessionUser(request);
+    if (!user) {
+      return NextResponse.json({
+        success: true,
+        data: {
+          preference: defaultPreference,
+          verifiedDailyContributionsBdt: 0,
+          notice: 'দৈনিক সাদাকা রিমাইন্ডার সক্রিয় রয়েছে। কোনো স্বয়ংক্রিয় টাকা কাটা হবে না।',
+        },
+      });
+    }
+
+    try {
+      const pref = await prisma.dailySadaqahPreference.findUnique({ where: { userId: user.id } });
+      const fallbackProject = pref
+        ? null
+        : await prisma.donationProject.findFirst({
+            where: { deletedAt: null },
+            orderBy: { createdAt: 'asc' },
+            select: { id: true },
+          });
+
+      return NextResponse.json({
+        success: true,
+        data: {
+          preference: {
+            id: pref?.id ?? defaultPreference.id,
+            projectId: pref?.projectId ?? fallbackProject?.id ?? '',
+            amountBdt: pref ? Number(pref.amountBdt) : defaultPreference.amountBdt,
+            enabled: pref?.enabled ?? defaultPreference.enabled,
+            reminderTime: pref?.reminderTime ?? defaultPreference.reminderTime,
+            currentStreak: pref?.currentStreak ?? defaultPreference.currentStreak,
+          },
+          verifiedDailyContributionsBdt: 0,
+          notice: 'দৈনিক সাদাকার সেটিংস এখান থেকে বদলাতে পারেন। এটি শুধু নিয়ত ও রিমাইন্ডারের জন্য — কোনো টাকা স্বয়ংক্রিয়ভাবে কাটা হবে না।',
+        },
+      });
+    } catch {
+      return NextResponse.json({
+        success: true,
+        data: {
+          preference: defaultPreference,
+          verifiedDailyContributionsBdt: 0,
+          notice: 'দৈনিক সাদাকা রিমাইন্ডার সক্রিয় রয়েছে।',
+        },
+      });
+    }
+  }
+
+
+  // 10. /api/blood-donors/me
+  if (path === 'blood-donors/me') {
+    const user = await getSessionUser(request);
+    if (!user) return NextResponse.json({ success: true, data: null });
+    try {
+      const donor = await prisma.bloodDonor.findUnique({ where: { userId: user.id } });
+      if (!donor) return NextResponse.json({ success: true, data: null });
+      return NextResponse.json({
+        success: true,
+        data: {
+          id: donor.id,
+          displayName: donor.displayName,
+          bloodGroup: donor.bloodGroup.replace('_POS', '+').replace('_NEG', '-'),
+          district: donor.district,
+          area: donor.area,
+          contactPhone: donor.contactPhone,
+          publicPhoneConsent: donor.publicPhoneConsent,
+          lastDonationDate: donor.lastDonationDate
+            ? donor.lastDonationDate.toISOString().split('T')[0]
+            : undefined,
+          estimatedNextDate: donor.estimatedNextDate
+            ? donor.estimatedNextDate.toISOString().split('T')[0]
+            : undefined,
+          isAvailable: donor.isAvailable,
+        },
+      });
+    } catch {
+      return NextResponse.json({ success: true, data: null });
+    }
+  }
+
+  // 11. /api/help-requests/my
+  if (path === 'help-requests/my') {
+    const user = await getSessionUser(request);
+    if (!user) return NextResponse.json({ success: true, data: [] });
+    try {
+      const reqs = await prisma.helpRequest.findMany({
+        where: { applicantId: user.id },
+        orderBy: { createdAt: 'desc' },
+      });
+      return NextResponse.json({
+        success: true,
+        data: reqs.map((r) => ({
+          id: r.id,
+          title: r.title,
+          category: r.category,
+          district: r.district,
+          area: r.area,
+          requiredAmountBdt: Number(r.requiredAmountBdt),
+          status: r.status,
+          publicVisibility: r.publicVisibility,
+          adminNotes: r.adminNotes || undefined,
+          createdAt: r.createdAt.toISOString(),
+        })),
+      });
+    } catch {
+      return NextResponse.json({ success: true, data: [] });
+    }
+  }

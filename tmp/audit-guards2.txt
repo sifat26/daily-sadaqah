@@ -1,0 +1,16 @@
+GUARDED  L843  [requirePermission]  if (path === 'admin/donations') {
+GUARDED  L873  [requireAnyPermission]  if (path === 'admin/expenses') {
+GUARDED  L907  [requirePermission]  if (path === 'admin/help-requests') {
+GUARDED  L947  [requirePermission]  if (path === 'admin/blood-donors') {
+GUARDED  L974  [requirePermission]  if (path === 'admin/audit-logs') {
+GUARDED  L997  [requireAnyPermission]  if (path === 'admin/projects') {
+GUARDED  L1034  [getContentEditor+getSessionUser]  if (path === 'admin/site-content') {
+GUARDED  L1739  [requirePermission]  if (path.startsWith('admin/donations/') && path.endsWith('/a
+GUARDED  L1780  [requirePermission]  if (path.startsWith('admin/donations/') && path.endsWith('/r
+GUARDED  L1817  [requireAnyPermission]  if (path === 'admin/expenses') {
+GUARDED  L1865  [requirePermission]  if (path.startsWith('admin/help-requests/') && path.endsWith
+GUARDED  L1892  [requirePermission]  if (path.startsWith('admin/help-requests/') && path.endsWith
+GUARDED  L1919  [requireAnyPermission]  if (path === 'admin/projects') {
+GUARDED  L1997  [requireAnyPermission]  if (path === 'admin/projects/delete') {
+GUARDED  L2055  [getContentEditor]  if (path === 'admin/site-content' || path === 'admin/site-co
+GUARDED  L2152  [requirePermission]  if (path.startsWith('admin/blood-donors/')) {

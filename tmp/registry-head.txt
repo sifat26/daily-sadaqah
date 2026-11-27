@@ -1,0 +1,74 @@
+// ============================================================================
+// Daily Sadaqah — Editable Site Content Registry
+// Single source of truth for every text an admin can change from the panel.
+// Each entry: key -> default Bengali text + a plain-language label & hint that
+// non-technical admins can understand (no technical terms in label/help).
+// ============================================================================
+
+export interface ContentFieldDef {
+  key: string;
+  section: string;
+  label: string;
+  help: string;
+  defaultValue: string;
+  multiline?: boolean;
+  /** Longer marketing paragraphs use a textarea; short labels use an input. */
+  maxLength: number;
+}
+
+export interface ContentSectionDef {
+  id: string;
+  label: string;
+  description: string;
+  icon: string;
+}
+
+export const CONTENT_SECTIONS: ContentSectionDef[] = [
+  {
+    id: 'site',
+    label: 'সাইটের নাম ও পরিচিতি',
+    description: 'ওয়েবসাইটের নাম, লোগোর লেখা এবং ব্রাউজার ট্যাবে যে লেখা দেখা যায়।',
+    icon: '🏷️',
+  },
+  {
+    id: 'menu',
+    label: 'উপরের মেনু ও বোতাম',
+    description: 'প্রতিটি পাতার উপরের মেনু, লগইন ও দান বোতামের লেখা।',
+    icon: '🧭',
+---
+DEFAULT_CONTENT: Record<string, string> = Object.fromEntries(
+  CONTENT_FIELDS.map((f) => [f.key, f.defaultValue])
+);
+
+export type ContentMap = Record<string, string>;
+
+const FIELD_BY_KEY = new Map(CONTENT_FIELDS.map((f) => [f.key, f]));
+
+export function getContentField(key: string): ContentFieldDef | undefined {
+  return FIELD_BY_KEY.get(key);
+}
+
+export function contentFieldsBySection(sectionId: string): ContentFieldDef[] {
+  return CONTENT_FIELDS.filter((f) => f.section === sectionId);
+}
+
+/**
+ * Merges stored values over the defaults so a missing or blank row never
+ * makes the public site render an empty heading.
+ */
+export function resolveContent(overrides: ContentMap | null | undefined): ContentMap {
+  const out: ContentMap = { ...DEFAULT_CONTENT };
+  if (!overrides) return out;
+  for (const key of CONTENT_KEYS) {
+    const value = overrides[key];
+    if (typeof value === 'string' && value.trim().length > 0) {
+      out[key] = value;
+    }
+  }
+  return out;
+}
+
+/** Drops unknown keys and clamps values so the admin form cannot store junk. */
+export function sanitizeContentInput(
+  input: Record<string, unknown>
+): { values: ContentMap; errors: 

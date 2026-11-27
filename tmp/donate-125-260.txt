@@ -1,0 +1,136 @@
+125|          <p className="text-textMuted text-sm md:text-base max-w-2xl mx-auto mt-2">
+126|            আমাদের নিজস্ব কোনো স্বয়ংক্রিয় পেমেন্ট গেটওয়ে বা অতিরিক্ত চার্জ নেই। নিচের ব্যক্তিগত বিকাশ বা নগদ নম্বরে Send Money করার পর TrxID জমা দিন।
+127|          </p>
+128|        </div>
+129|
+130|        {/* 1. Official Receiving Payment Cards (bKash & Nagad) */}
+131|        <div className="grid sm:grid-cols-2 gap-4 mb-8" role="radiogroup" aria-label="পেমেন্ট মাধ্যম নির্বাচন">
+132|          {/* bKash Card */}
+133|          <div
+134|            role="radio"
+135|            aria-checked={provider === 'BKASH'}
+136|            tabIndex={0}
+137|            onClick={() => setProvider('BKASH')}
+138|            onKeyDown={(e) => {
+139|              if (e.key === 'Enter' || e.key === ' ') {
+140|                e.preventDefault();
+141|                setProvider('BKASH');
+142|              }
+143|            }}
+144|            className={`cursor-pointer rounded-2xl p-5 border-2 transition-all relative ${
+145|              provider === 'BKASH'
+146|                ? 'border-[#E2136E] bg-white shadow-md ring-2 ring-[#E2136E]/20'
+147|                : 'border-pink-200 bg-white/70 hover:bg-white hover:border-[#E2136E]/60'
+148|            }`}
+149|          >
+150|            <div className="flex items-center justify-between mb-3">
+151|              <div className="flex items-center gap-2">
+152|                <span className="w-8 h-8 rounded-lg bg-[#E2136E] text-white flex items-center justify-center font-bold text-sm shadow-xs">
+153|                  bK
+154|                </span>
+155|                <div>
+156|                  <h3 className="font-bold text-gray-900 leading-tight">বিকাশ পার্সোনাল</h3>
+157|                  <span className="text-[11px] text-[#E2136E] font-semibold">Send Money অপশন</span>
+158|                </div>
+159|              </div>
+160|              <span
+161|                className={`text-xs px-2 py-0.5 rounded font-bold ${
+162|                  provider === 'BKASH'
+163|                    ? 'bg-[#E2136E] text-white'
+164|                    : 'bg-gray-100 text-gray-500'
+165|                }`}
+166|              >
+167|                {provider === 'BKASH' ? '✓ নির্বাচিত' : 'সিলেক্ট করুন'}
+168|              </span>
+169|            </div>
+170|
+171|            <div className="bg-pink-50/70 border border-pink-200/80 rounded-xl p-3 flex items-center justify-between gap-2">
+172|              <div>
+173|                <span className="text-[11px] text-gray-600 block">প্রাপক বিকাশ নম্বর:</span>
+174|                <span className="font-mono text-lg font-extrabold text-gray-900 tracking-wider">
+175|                  {receivingNumbers.bkash}
+176|                </span>
+177|              </div>
+178|              <button
+179|                type="button"
+180|                onClick={(e) => {
+181|                  e.stopPropagation();
+182|                  handleCopy(receivingNumbers.bkash, 'bkash');
+183|                }}
+184|                className={`text-xs font-semibold px-3 py-1.5 rounded-lg border transition-all ${
+185|                  copiedKey === 'bkash'
+186|                    ? 'bg-emerald-600 border-emerald-600 text-white'
+187|                    : 'bg-white border-[#E2136E] text-[#E2136E] hover:bg-[#E2136E] hover:text-white'
+188|                }`}
+189|              >
+190|                {copiedKey === 'bkash' ? '✓ কপি হয়েছে!' : 'নম্বর কপি'}
+191|              </button>
+192|            </div>
+193|            <p className="text-[11px] text-gray-500 mt-2">
+194|              * আপনার বিকাশ অ্যাপ ওপেন করুন &gt; &ldquo;Send Money&rdquo; নির্বাচন করুন &gt; নম্বর দিন
+195|            </p>
+196|          </div>
+197|
+198|          {/* Nagad Card */}
+199|          <div
+200|            role="radio"
+201|            aria-checked={provider === 'NAGAD'}
+202|            tabIndex={0}
+203|            onClick={() => setProvider('NAGAD')}
+204|            onKeyDown={(e) => {
+205|              if (e.key === 'Enter' || e.key === ' ') {
+206|                e.preventDefault();
+207|                setProvider('NAGAD');
+208|              }
+209|            }}
+210|            className={`cursor-pointer rounded-2xl p-5 border-2 transition-all relative ${
+211|              provider === 'NAGAD'
+212|                ? 'border-[#F7941D] bg-white shadow-md ring-2 ring-[#F7941D]/20'
+213|                : 'border-amber-200 bg-white/70 hover:bg-white hover:border-[#F7941D]/60'
+214|            }`}
+215|          >
+216|            <div className="flex items-center justify-between mb-3">
+217|              <div className="flex items-center gap-2">
+218|                <span className="w-8 h-8 rounded-lg bg-[#F7941D] text-white flex items-center justify-center font-bold text-sm shadow-xs">
+219|                  ন
+220|                </span>
+221|                <div>
+222|                  <h3 className="font-bold text-gray-900 leading-tight">নগদ পার্সোনাল</h3>
+223|                  <span className="text-[11px] text-[#F7941D] font-semibold">Send Money অপশন</span>
+224|                </div>
+225|              </div>
+226|              <span
+227|                className={`text-xs px-2 py-0.5 rounded font-bold ${
+228|                  provider === 'NAGAD'
+229|                    ? 'bg-[#F7941D] text-white'
+230|                    : 'bg-gray-100 text-gray-500'
+231|                }`}
+232|              >
+233|                {provider === 'NAGAD' ? '✓ নির্বাচিত' : 'সিলেক্ট করুন'}
+234|              </span>
+235|            </div>
+236|
+237|            <div className="bg-amber-50/70 border border-amber-200/80 rounded-xl p-3 flex items-center justify-between gap-2">
+238|              <div>
+239|                <span className="text-[11px] text-gray-600 block">প্রাপক নগদ নম্বর:</span>
+240|                <span className="font-mono text-lg font-extrabold text-gray-900 tracking-wider">
+241|                  {receivingNumbers.nagad}
+242|                </span>
+243|              </div>
+244|              <button
+245|                type="button"
+246|                onClick={(e) => {
+247|                  e.stopPropagation();
+248|                  handleCopy(receivingNumbers.nagad, 'nagad');
+249|                }}
+250|                className={`text-xs font-semibold px-3 py-1.5 rounded-lg border transition-all ${
+251|                  copiedKey === 'nagad'
+252|                    ? 'bg-emerald-600 border-emerald-600 text-white'
+253|                    : 'bg-white border-[#F7941D] text-[#F7941D] hover:bg-[#F7941D] hover:text-white'
+254|                }`}
+255|              >
+256|                {copiedKey === 'nagad' ? '✓ কপি হয়েছে!' : 'নম্বর কপি'}
+257|              </button>
+258|            </div>
+259|            <p className="text-[11px] text-gray-500 mt-2">
+260|              * আপনার নগদ অ্যাপ ওপেন করুন &gt; &ldquo;Send Money&rdquo; নির্বাচন করুন &gt; নম্বর দিন

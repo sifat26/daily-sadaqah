@@ -1,0 +1,70 @@
+1|'use client';
+2|
+3|import React, { useEffect, useState } from 'react';
+4|import Link from 'next/link';
+5|import { apiRequest } from '../../lib/api-client';
+6|import { formatBdt } from '../../lib/format';
+7|
+8|const ALL_PROJECTS = [
+9|  { id: 'proj_general', name: 'সাধারণ সাদাকা (General Sadaqah)', category: 'সাধারণ' },
+10|  { id: 'proj_medical', name: 'চিকিৎসা সহায়তা (অসহায় রোগীদের ওষুধ ও চিকিৎসা)', category: 'চিকিৎসা' },
+11|  { id: 'proj_food', name: 'খাদ্য সহায়তা (অসচ্ছল পরিবারের চাল-ডাল বিতরণ)', category: 'খাদ্য' },
+12|  { id: 'proj_water', name: 'বিশুদ্ধ পানি (প্রত্যন্ত অঞ্চলে টিউবওয়েল স্থাপন)', category: 'পানি' },
+13|  { id: 'proj_orphan', name: 'এতিম ও শিশু সহায়তা (মাসিক সহায়তা ও শিক্ষা)', category: 'এতিম' },
+14|  { id: 'proj_education', name: 'শিক্ষা সহায়তা (দরিদ্র শিক্ষার্থীদের শিক্ষাবৃত্তি)', category: 'শিক্ষা' },
+15|  { id: 'proj_housing', name: 'ঘর মেরামত (দুর্যোগে ক্ষতিগ্রস্তদের ঘর নির্মাণ)', category: 'পুনর্বাসন' },
+16|  { id: 'proj_emergency', name: 'জরুরি সহায়তা (বন্যা ও প্রাকৃতিক দুর্যোগ ত্রাণ)', category: 'জরুরি' },
+17|  { id: 'proj_ramadan', name: 'ইফতার ও রমজান (রোজাদারদের ইফতার ও সাহরি)', category: 'রমজান' },
+18|];
+19|
+20|const QUICK_AMOUNTS = [20, 50, 100, 200, 500, 1000, 2000, 5000];
+21|
+22|export default function DonatePage() {
+23|  const [projectId, setProjectId] = useState('proj_general');
+24|  const [amountBdt, setAmountBdt] = useState<number>(100);
+25|  const [provider, setProvider] = useState<'BKASH' | 'NAGAD'>('BKASH');
+26|  const [senderPhone, setSenderPhone] = useState('');
+27|  const [transactionId, setTransactionId] = useState('');
+28|  const [donorName, setDonorName] = useState('');
+29|  const [message, setMessage] = useState('');
+30|  const [isAnonymous, setIsAnonymous] = useState(false);
+31|  const [statusMsg, setStatusMsg] = useState<string | null>(null);
+32|  const [errorMsg, setErrorMsg] = useState<string | null>(null);
+33|  const [isSubmitting, setIsSubmitting] = useState(false);
+34|
+35|  const [receivingNumbers, setReceivingNumbers] = useState<{ bkash: string; nagad: string }>({
+36|    bkash: '01681253714',
+37|    nagad: '01681253714',
+38|  });
+39|  const [copiedKey, setCopiedKey] = useState<string | null>(null);
+40|
+41|  useEffect(() => {
+42|    // Read query parameters (?project=... & ?amount=...)
+43|    if (typeof window !== 'undefined') {
+44|      const params = new URLSearchParams(window.location.search);
+45|      const projParam = params.get('project');
+46|      const amtParam = params.get('amount');
+47|      if (projParam) setProjectId(projParam);
+48|      if (amtParam && !Number.isNaN(Number(amtParam))) setAmountBdt(Number(amtParam));
+49|    }
+50|
+51|    // Fetch live designated receiving numbers from API
+52|    void apiRequest<{ receivingNumbers: { bkash: string; nagad: string } }>('/transparency/summary')
+53|      .then((res) => {
+54|        if (res.success && res.data?.receivingNumbers) {
+55|          setReceivingNumbers({
+56|            bkash: res.data.receivingNumbers.bkash || '01681253714',
+57|            nagad: res.data.receivingNumbers.nagad || '01681253714',
+58|          });
+59|        }
+60|      })
+61|      .catch(() => {});
+62|  }, []);
+63|
+64|  function handleCopy(num: string, key: string) {
+65|    if (typeof navigator !== 'undefined' && navigator.clipboard?.writeText) {
+66|      void navigator.clipboard.writeText(num);
+67|      setCopiedKey(key);
+68|      setTimeout(() => setCopiedKey(null), 2500);
+69|    }
+70|  }

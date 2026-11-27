@@ -1,0 +1,7 @@
+sample json: "  if (path === 'admin/donations') {\r"
+codes: 32,32,105,102,32,40,112,97,116,104,32,61,61,61
+indexOf path: 6
+variant a: true
+variant b: true
+variant c: true
+variant d: true

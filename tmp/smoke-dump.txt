@@ -1,0 +1,10 @@
+20|PASS  GET / (home renders)  {"status":200,"shell":true,"crashed":false,"snippet":"<!DOCTYPE html><html lang=\"bn\"><head><meta charSet=\"utf-8\"/><meta name=\"viewport"}
+21|PASS  GET /projects (renders)  {"status":200,"shell":true,"crashed":false,"snippet":"<!DOCTYPE html><html lang=\"bn\"><head><meta charSet=\"utf-8\"/><meta name=\"viewport"}
+22|PASS  GET /transparency (renders)  {"status":200,"shell":true,"crashed":false,"snippet":"<!DOCTYPE html><html lang=\"bn\"><head><meta charSet=\"utf-8\"/><meta name=\"viewport"}
+23|PASS  GET /login (renders)  {"status":200,"shell":true,"crashed":false,"snippet":"<!DOCTYPE html><html lang=\"bn\"><head><meta charSet=\"utf-8\"/><meta name=\"viewport"}
+24|PASS  GET /donate (renders)  {"status":200,"shell":true,"crashed":false,"snippet":"<!DOCTYPE html><html lang=\"bn\"><head><meta charSet=\"utf-8\"/><meta name=\"viewport"}
+25|PASS  GET /blood-donors (renders)  {"status":200,"shell":true,"crashed":false,"snippet":"<!DOCTYPE html><html lang=\"bn\"><head><meta charSet=\"utf-8\"/><meta name=\"viewport"}
+26|PASS  GET /help-requests (renders)  {"status":200,"shell":true,"crashed":false,"snippet":"<!DOCTYPE html><html lang=\"bn\"><head><meta charSet=\"utf-8\"/><meta name=\"viewport"}
+27|
+28|ALL SMOKE CHECKS PASSED
+29|

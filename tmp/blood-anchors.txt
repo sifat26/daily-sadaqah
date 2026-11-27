@@ -1,0 +1,44 @@
+At line:1 char:237
++ ... dFileSync('apps/web/app/blood-donors/page.tsx','utf8').split(/\r?\n/) ...
++                                                                  ~
+Missing ')' in method call.
+At line:1 char:244
++ ... c('apps/web/app/blood-donors/page.tsx','utf8').split(/\r?\n/);L.forEa ...
++                                                                 ~
+Unexpected token ')' in expression or statement.
+At line:1 char:258
++ ... p/blood-donors/page.tsx','utf8').split(/\r?\n/);L.forEach((t,i)=>{if( ...
++                                                                 ~
+Missing argument in parameter list.
+At line:1 char:291
++ ... split(/\r?\n/);L.forEach((t,i)=>{if(/<a|<\/a>|href=/.test(t))console. ...
++                                                                 ~
+Missing statement block after if ( condition ).
+At line:1 char:314
++ ... ch((t,i)=>{if(/<a|<\/a>|href=/.test(t))console.log((i+1)+'|'+t.trim() ...
++                                                                  ~
+You must provide a value expression following the '+' operator.
+At line:1 char:314
++ ... (t,i)=>{if(/<a|<\/a>|href=/.test(t))console.log((i+1)+'|'+t.trim())})
++                                                               ~~~~~~
+Unexpected token 't.trim' in expression or statement.
+At line:1 char:314
++ ... ch((t,i)=>{if(/<a|<\/a>|href=/.test(t))console.log((i+1)+'|'+t.trim() ...
++                                                                  ~
+Missing closing ')' in expression.
+At line:1 char:321
++ ... (t,i)=>{if(/<a|<\/a>|href=/.test(t))console.log((i+1)+'|'+t.trim())})
++                                                                      ~
+An expression was expected after '('.
+At line:1 char:263
++ ... od-donors/page.tsx','utf8').split(/\r?\n/);L.forEach((t,i)=>{if(/<a|< ...
++                                                                 ~
+Missing closing '}' in statement block or type definition.
+At line:1 char:323
++ ... (t,i)=>{if(/<a|<\/a>|href=/.test(t))console.log((i+1)+'|'+t.trim())})
++                                                                        ~
+Unexpected token '}' in expression or statement.
+Not all parse errors were reported.  Correct the reported errors and try again.
+    + CategoryInfo          : ParserError: (:) [], ParentContainsErrorRecordException
+    + FullyQualifiedErrorId : MissingEndParenthesisInMethodCall
+ 

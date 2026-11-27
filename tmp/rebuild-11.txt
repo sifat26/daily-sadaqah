@@ -1,0 +1,65 @@
+
+  // --------------------------------------------------------------------------
+  // Daily Sadaqah Preference Update
+  // --------------------------------------------------------------------------
+  if (path === 'daily-sadaqah/me') {
+    const user = await getSessionUser(request);
+    if (!user) return unauthorized('দৈনিক সাদাকার সেটিংস সংরক্ষণ করতে আগে লগইন করুন।');
+
+    const amountBdt = parseBdtAmount(body.amountBdt ?? 10, { min: 1, max: 100_000 });
+    if (!amountBdt) {
+      return badRequest('দৈনিক পরিমাণ ৳১ থেকে ৳১,০০,০০০ এর মধ্যে পূর্ণসংখ্যায় দিন।');
+    }
+
+    const rawTime = typeof body.reminderTime === 'string' ? body.reminderTime.trim() : '';
+    if (rawTime && !/^([01]\d|2[0-3]):[0-5]\d$/.test(rawTime)) {
+      return badRequest('রিমাইন্ডারের সময় ২৪ ঘণ্টার ফরম্যাটে দিন (যেমন: 09:00)।');
+    }
+    const reminderTime = rawTime || '09:00';
+    const enabled = typeof body.enabled === 'boolean' ? body.enabled : true;
+
+    try {
+      // projectId is a real foreign key, so the preference always points at an
+      // existing project — a stale id from an old browser never breaks saving.
+      const requested = cleanText(body.projectId, 64);
+      const project =
+        (requested
+          ? await prisma.donationProject.findFirst({
+              where: { deletedAt: null, OR: [{ id: requested }, { slug: requested }] },
+              select: { id: true },
+            })
+          : null) ??
+        (await prisma.donationProject.findFirst({
+          where: { deletedAt: null },
+          orderBy: { createdAt: 'asc' },
+          select: { id: true },
+        }));
+
+      if (!project) {
+        return badRequest('বর্তমানে কোনো প্রকল্প নেই, তাই সেটিংস সংরক্ষণ করা যাচ্ছে না।', 404);
+      }
+
+      const pref = await prisma.dailySadaqahPreference.upsert({
+        where: { userId: user.id },
+        update: { projectId: project.id, amountBdt, enabled, reminderTime },
+        create: { userId: user.id, projectId: project.id, amountBdt, enabled, reminderTime },
+      });
+
+      return NextResponse.json({
+        success: true,
+        data: {
+          message: 'দৈনিক সাদাকা সেটিংস সফলভাবে সংরক্ষিত হয়েছে।',
+          preference: {
+            id: pref.id,
+            projectId: pref.projectId,
+            amountBdt: Number(pref.amountBdt),
+            enabled: pref.enabled,
+            reminderTime: pref.reminderTime,
+            currentStreak: pref.currentStreak,
+          },
+        },
+      });
+    } catch (e: unknown) {
+      return NextResponse.json({ success: false, error: { message: (e as Error).message } }, { status: 500 });
+    }
+  }

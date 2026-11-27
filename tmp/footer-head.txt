@@ -1,0 +1,34 @@
+import React from 'react';
+import Link from 'next/link';
+import { getSiteContent } from '../../lib/site-content';
+
+...
+34|            <h4 className="font-bold text-sm text-gold mb-3 uppercase tracking-wider">{content['footer.quickLinksTitle']}</h4>
+35|            <ul className="space-y-2 text-xs text-emerald-100">
+36|              <li>
+37|                <Link
+38|                  href="/projects" className="hover:text-gold transition-colors">
+39|                  {content['footer.quickLink1']}
+40|                </Link>
+41|              </li>
+42|              <li>
+43|                <Link
+44|                  href="/transparency" className="hover:text-gold transition-colors">
+45|                  {content['footer.quickLink2']}
+46|                </Link>
+47|              </li>
+48|              <li>
+49|                <Link
+50|                  href="/blood-donors" className="hover:text-gold transition-colors">
+51|                  {content['footer.quickLink3']}
+52|                </Link>
+53|              </li>
+54|              <li>
+55|                <Link
+56|                  href="/help-requests" className="hover:text-gold transition-colors">
+57|                  {content['footer.quickLink4']}
+58|                </Link>
+59|              </li>
+60|              <li>
+61|                <Link
+62|                  href="/account" className="hover:text-gold transition-colors">

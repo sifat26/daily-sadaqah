@@ -1,0 +1,98 @@
+
+  // --------------------------------------------------------------------------
+  // Authentication: Phone/Email + Secret PIN/Password Login
+  // --------------------------------------------------------------------------
+  if (path === 'auth/login-password' || path === 'auth/login-pin') {
+    const rawIdentifier = cleanText(body.identifier ?? body.phone ?? body.email ?? '', 254);
+    const secret = readSecret(body.password ?? body.pin, { min: 4, label: 'পিন/পাসওয়ার্ড' });
+    if (!rawIdentifier) return badRequest('মোবাইল নম্বর বা ইমেইল দিন।');
+    if (!secret.ok) return badRequest(secret.error);
+
+    // Either a BD mobile number or an e-mail address may be typed.
+    const phone = parseBdPhone(rawIdentifier);
+    const email = phone ? null : parseEmail(rawIdentifier);
+    if (!phone && !email) {
+      return badRequest('সঠিক মোবাইল নম্বর (017XXXXXXXX) অথবা ইমেইল দিন।');
+    }
+
+    const ip = clientIp(request);
+    const throttleKey = `login:${phone ? phone.local : email}`;
+
+    try {
+      if (await isRateLimited(throttleKey, MAX_LOGIN_ATTEMPTS, LOGIN_WINDOW_MS)) {
+        return NextResponse.json(
+          {
+            success: false,
+            error: {
+              code: 'TOO_MANY_ATTEMPTS',
+              message: 'অনেকবার ভুল পিন দেওয়া হয়েছে। কিছুক্ষণ পর আবার চেষ্টা করুন।',
+            },
+          },
+          { status: 429 }
+        );
+      }
+
+      const user = await prisma.user.findFirst({
+        where: {
+          deletedAt: null,
+          OR: phone ? [{ phone: phone.local }, { phone: phone.e164 }] : [{ email: email as string }],
+        },
+        include: { role: true },
+      });
+
+      // Always run a real hash comparison, so the reply time cannot reveal whether
+      // the phone number exists.
+      const storedHash = user?.passwordHash ?? (await getDecoyHash());
+      const isValid = await verifySecret(secret.value, storedHash);
+
+      if (!user || !isValid) {
+        await recordLoginFailure(throttleKey, ip);
+        return NextResponse.json(
+          {
+            success: false,
+            error: { code: 'INVALID_CREDENTIALS', message: 'মোবাইল নম্বর বা পিন সঠিক নয়।' },
+          },
+          { status: 401 }
+        );
+      }
+
+      if (user.status !== 'ACTIVE') {
+        return NextResponse.json(
+          {
+            success: false,
+            error: {
+              code: 'ACCOUNT_INACTIVE',
+              message: 'আপনার একাউন্টটি বর্তমানে নিষ্ক্রিয়। সহায়তার জন্য যোগাযোগ করুন।',
+            },
+          },
+          { status: 403 }
+        );
+      }
+
+      // A successful sign-in quietly upgrades a legacy fast hash to scrypt.
+      if (user.passwordHash && needsRehash(user.passwordHash)) {
+        await prisma.user.update({
+          where: { id: user.id },
+          data: { passwordHash: await hashSecret(secret.value) },
+        });
+      }
+
+      const response = NextResponse.json({
+        success: true,
+        data: {
+          user: {
+            id: user.id,
+            phone: user.phone,
+            email: user.email,
+            name: user.name,
+            role: user.role.name,
+          },
+          permissions: permissionsForRole(user.role.name),
+        },
+      });
+
+      return await createSessionForUser(user, response);
+    } catch (e: unknown) {
+      return NextResponse.json({ success: false, error: { message: (e as Error).message } }, { status: 500 });
+    }
+  }

@@ -1,0 +1,11 @@
+{
+ "next": "14.2.5",
+ "react": "18.3.1",
+ "scripts": {
+  "dev": "node ../../scripts/dev-run.mjs web",
+  "build": "next build",
+  "start": "node ../../scripts/dev-run.mjs web --prod",
+  "lint": "node ../../scripts/lint-all.mjs",
+  "test": "node ../../scripts/run-tests.mjs --suite=e2e"
+ }
+}

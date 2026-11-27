@@ -16,7 +16,7 @@ import {
   ProjectStatus,
   RoleName,
 } from '../../../../packages/shared/src/types/index';
-import { INITIAL_NINE_PROJECTS } from '../../../../prisma/seed';
+import { TEST_PROJECT_FIXTURES } from './fixtures';
 
 export interface UserRecord {
   id: string;
@@ -242,8 +242,8 @@ export class TransactionalDatabase {
     this.users.set(donorUser.id, donorUser);
     this.users.set(otherUser.id, otherUser);
 
-    // 2. Seed the 9 Initial Projects with 0 base collectedBdt, then apply verified donations
-    for (const p of INITIAL_NINE_PROJECTS) {
+    // 2. Seed the test project fixtures with 0 base collectedBdt, then apply verified donations
+    for (const p of TEST_PROJECT_FIXTURES) {
       this.projects.set(p.id, {
         id: p.id,
         name: p.name,

@@ -1,0 +1,26 @@
+lines=2220
+292|{ status: 403 }
+377|return NextResponse.json({ success: false, error: { code: 'FORBIDDEN', message } }, { status: 403 });
+382|{ success: false, error: { code: status === 404 ? 'NOT_FOUND' : 'VALIDATION_ERROR', message } },
+388|return NextResponse.json({ success: false, error: { code: 'UNAUTHORIZED', message } }, { status: 401 });
+555|if (!p || p.deletedAt) return NextResponse.json({ success: false, error: { message: 'Project not found' } }, { status: 404 });
+577|return NextResponse.json({ success: false, error: { message: 'Project not found' } }, { status: 404 });
+1058|{ success: false, error: { code: 'NOT_FOUND', message: `Route GET /api/${path} not found` } },
+1059|{ status: 404 }
+1225|{ status: 401 }
+1238|{ status: 403 }
+1372|{ status: 401 }
+1391|{ status: 403 }
+1762|if (!donation) return NextResponse.json({ success: false, error: { message: 'দান পাওয়া যায়নি।' } }, { status: 404 });
+1803|if (!donation) return NextResponse.json({ success: false, error: { message: 'দান পাওয়া যায়নি।' } }, { status: 404 });
+1843|const { user: expenseAdmin, error: expenseError } = await requireAnyPermission(request, [
+1847|if (!expenseAdmin) return expenseError;
+1889|const { user: reviewAdmin, error: reviewError } = await requirePermission(request, PERMISSIONS.HELP_REQUEST_REVIEW);
+1890|if (!reviewAdmin) return reviewError;
+1916|const { user: reviewAdmin, error: reviewError } = await requirePermission(request, PERMISSIONS.HELP_REQUEST_REVIEW);
+1917|if (!reviewAdmin) return reviewError;
+2081|{ status: 403 }
+2157|{ success: false, error: { code: 'NOT_FOUND', message: `Route POST /api/${path} not found` } },
+2158|{ status: 404 }
+2209|{ success: false, error: { code: 'NOT_FOUND', message: `Route PATCH /api/${path} not found` } },
+2210|{ status: 404 }

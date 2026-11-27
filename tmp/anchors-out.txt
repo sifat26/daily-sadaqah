@@ -1,0 +1,23 @@
+== apps/web/app/blood-donors/page.tsx
+64|<a
+65|href="/account"
+69|</a>
+187|<a
+188|href={`tel:${d.contactPhone}`}
+192|</a>
+207|<a
+208|href={`tel:${d.contactPhone}`}
+212|</a>
+== apps/web/app/projects/[slug]/page.tsx
+22|<a
+23|href="/projects"
+27|</a>
+39|<a
+40|href="/projects"
+45|</a>
+90|<a
+91|href={`/donate?project=${encodeURIComponent(project.id)}`}
+95|</a>
+== apps/web/app/help-requests/page.tsx
+51|href="/account"
+112|href={`/donate?amount=${r.requiredAmountBdt}`}

@@ -1,0 +1,12 @@
+1|
+2|> daily-sadaqah-monorepo@1.0.0 dev:web G:\Personal project\daily-sadaqah-fullstack\daily-sadaqah
+3|> node scripts/dev-run.mjs web
+4|
+5|[web] starting on http://localhost:3100
+6|[32m✔[0m [33mConsole Ninja[0m extension is connected to [33mNext.js[0m, see [36mhttps://tinyurl.com/2vt8jxzw[0m
+7|  ▲ Next.js 14.2.5
+8|  - Local:        http://localhost:3100
+9|
+10| ✓ Starting...
+11| ✓ Ready in 5.5s
+12|

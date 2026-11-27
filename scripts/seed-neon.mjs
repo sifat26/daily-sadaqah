@@ -7,6 +7,17 @@ import crypto from 'crypto';
 
 const prisma = new PrismaClient();
 
+const SCRYPT_N = 16384;
+const SCRYPT_R = 8;
+const SCRYPT_P = 1;
+
+/** Matches apps/web/lib/password.ts so seeded admins can log in. */
+function hashSecret(secret) {
+  const salt = crypto.randomBytes(16);
+  const key = crypto.scryptSync(secret, salt, 64, { N: SCRYPT_N, r: SCRYPT_R, p: SCRYPT_P, maxmem: 128 * SCRYPT_N * SCRYPT_R * 2 });
+  return ['scrypt', SCRYPT_N, SCRYPT_R, SCRYPT_P, salt.toString('hex'), key.toString('hex')].join('$');
+}
+
 async function main() {
   console.log('[Seed Neon] Connecting to Neon PostgreSQL...');
 
@@ -20,7 +31,7 @@ async function main() {
   const userRole = roles[1];
 
   // 2. Admin User
-  const adminPassHash = crypto.createHash('sha256').update('Admin@Sadaqah2026!').digest('hex');
+  const adminPassHash = hashSecret('Admin@Sadaqah2026!');
   const adminUser = await prisma.user.upsert({
     where: { phone: '01681253714' },
     update: { roleId: adminRole.id, email: 'admin@dailysadaqah.org', passwordHash: adminPassHash, status: 'ACTIVE' },

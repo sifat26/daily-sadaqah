@@ -1,0 +1,4 @@
+1840 "      const { user: adminUser } = await requireAnyPermission(request, [PERMISSIONS.EXPENSE_MANAGE, PERMISSIONS.PROJECT_MANAGE]);"
+1841 "      if (!adminUser) return forbidden('এই কাজটি করার অনুমতি আপনার নেই।');"
+1842 "      if (!adminUser) return NextResponse.json({ success: false, error: { message: 'অ্যাডমিন ইউজার পাওয়া যায়নি।' } }, { status: 401 });"
+1843 ""

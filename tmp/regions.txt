@@ -1,0 +1,92 @@
+== apps/web/app/help-requests/page.tsx 40-60
+40|          <span className="inline-block px-3 py-1 rounded-full bg-emerald-100 text-darkGreen font-bold text-xs uppercase tracking-wider mb-2">
+41|            {content['helpRequestsPage.badge']}
+42|          </span>
+43|          <h1 className="text-3xl sm:text-4xl font-extrabold text-darkGreen tracking-tight">
+44|            {content['helpRequestsPage.title']}
+45|          </h1>
+46|          <p className="text-textMuted text-xs sm:text-sm mt-1 max-w-xl">
+47|            {content['helpRequestsPage.description']}
+48|          </p>
+49|        </div>
+50|        <Link
+51|          href="/account"
+52|          className="px-5 py-2.5 rounded-xl bg-primary hover:bg-darkGreen text-white font-bold text-sm shadow-xs transition-all shrink-0 self-start md:self-auto"
+53|        >
+54|          + {content['helpRequestsPage.submitButton']}
+55|        </Link>
+56|      </div>
+57|
+58|      {/* Requests Grid */}
+59|      {isLoading ? (
+60|        <div className="text-center py-12 text-textMuted text-sm">
+== apps/web/app/help-requests/page.tsx 104-122
+104|                <div className="p-3 rounded-xl bg-surfaceBg border border-gray-100 flex items-center justify-between mb-4">
+105|                  <span className="text-xs text-textMuted font-medium">{content['helpRequestsPage.requiredLabel']}</span>
+106|                  <span className="font-extrabold text-primary text-base">
+107|                    {formatBdt(r.requiredAmountBdt)}
+108|                  </span>
+109|                </div>
+110|
+111|                <Link
+112|                  href={`/donate?amount=${r.requiredAmountBdt}`}
+113|                  className="w-full block text-center py-2.5 rounded-xl bg-primary hover:bg-darkGreen text-white font-bold text-xs shadow-xs transition-all"
+114|                >
+115|                  {content['helpRequestsPage.supportButton']}
+116|                </Link>
+117|              </div>
+118|            </div>
+119|          ))}
+120|        </div>
+121|      )}
+122|    </div>
+== apps/web/app/blood-donors/page.tsx 60-74
+60|          <p className="text-textMuted text-xs sm:text-sm mt-1 max-w-xl">
+61|            {content['bloodDonorsPage.description']}
+62|          </p>
+63|        </div>
+64|        <a
+65|          href="/account"
+66|          className="px-5 py-2.5 rounded-xl bg-primary hover:bg-darkGreen text-white font-bold text-sm shadow-xs transition-all shrink-0 self-start md:self-auto"
+67|        >
+68|          + {content['bloodDonorsPage.registerButton']}
+69|        </a>
+70|      </div>
+71|
+72|      {/* Filter Bar */}
+73|      <div className="bg-white rounded-2xl p-5 border border-gray-200 shadow-xs space-y-4">
+74|        {/* Quick Blood Group Filter Pills */}
+== apps/web/app/projects/[slug]/page.tsx 18-50
+18|        <h1 className="text-2xl font-bold text-darkGreen">প্রকল্পটি খুঁজে পাওয়া যায়নি</h1>
+19|        <p className="text-textMuted text-sm">
+20|          আপনি যে প্রকল্পটির সন্ধান করছেন তা সরানো হয়েছে অথবা লিংকটি সঠিক নয়।
+21|        </p>
+22|        <a
+23|          href="/projects"
+24|          className="inline-block px-5 py-2.5 rounded-xl bg-primary text-white font-bold text-sm"
+25|        >
+26|          সকল প্রকল্পসমূহ দেখুন →
+27|        </a>
+28|      </div>
+29|    );
+30|  }
+31|
+32|  const pct = Math.min(
+33|    100,
+34|    Math.round((project.collectedBdt / Math.max(1, project.targetAmountBdt)) * 100)
+35|  );
+36|
+37|  return (
+38|    <div className="max-w-4xl mx-auto px-4 py-10 space-y-6">
+39|      <a
+40|        href="/projects"
+41|        className="inline-flex items-center gap-1.5 text-xs font-bold text-primary hover:text-darkGreen transition-colors"
+42|      >
+43|        <span>←</span>
+44|        <span>সকল প্রকল্পে ফিরে যান</span>
+45|      </a>
+46|
+47|      <div className="bg-white rounded-3xl border border-gray-200/90 p-6 md:p-8 shadow-sm space-y-6">
+48|        <div>
+49|          <div className="flex flex-wrap items-center gap-2 mb-3">
+50|            <span className="text-xs font-bold px-3 py-1 rounded-full bg-emerald-50 text-darkGreen border border-emerald-200">

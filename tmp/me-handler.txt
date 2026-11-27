@@ -1,0 +1,52 @@
+antName: r.applicantName,
+          status: r.status,
+        })),
+      });
+    } catch {
+      return NextResponse.json({ success: true, data: [] });
+    }
+  }
+
+  // 7. /api/auth/me
+  if (path === 'auth/me') {
+    const ctx = await getRequestSession(request);
+    const user = ctx?.user ?? null;
+    const noStore = { 'Cache-Control': 'no-store' };
+    if (!user) {
+      return NextResponse.json(
+        { success: true, data: { user: null, permissions: [], canAccessAdmin: false, csrfToken: null } },
+        { headers: noStore }
+      );
+    }
+    const role = user.role.name;
+    return NextResponse.json(
+      {
+        success: true,
+        data: {
+          user: {
+            id: user.id,
+            phone: user.phone,
+            email: user.email,
+            name: user.name,
+            role,
+            status: user.status,
+            createdAt: user.createdAt.toISOString(),
+          },
+          permissions: permissionsForRole(role),
+          canAccessAdmin: canAccessAdminPanel(role),
+          // Lets a client that lost the readable cookie recover the token. It is
+          // only useful together with the httpOnly session cookie.
+          csrfToken: ctx?.session.csrfToken ?? null,
+        },
+      },
+      { headers: noStore }
+    );
+  }
+
+  // 8. /api/donations/my
+  if (path === 'donations/my') {
+    const user = await getSessionUser(request);
+    if (!user) {
+      return NextResponse.json({
+        success: true,
+        data: { donations: [], summary: { totalVerifiedBdt: 0, totalPendingBdt: 0, verifiedCou

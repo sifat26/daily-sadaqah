@@ -1,0 +1,35 @@
+route exact paths: admin/audit-logs, admin/blood-donors, admin/donations, admin/expenses, admin/help-requests, admin/projects, admin/projects/delete, admin/site-content, admin/site-content/reset, auth/change-password, auth/change-pin, auth/google, auth/login-password, auth/login-pin, auth/logout, auth/me, auth/register-pin, auth/request-otp, auth/verify-otp, blood-donors, blood-donors/me, daily-sadaqah/me, donations, donations/my, help-requests, help-requests/my, projects, site-content, transparency/expenses, transparency/summary
+route prefixes: projects/, admin/donations/, admin/donations/, admin/help-requests/, admin/help-requests/, admin/blood-donors/
+
+used endpoints: /admin
+/admin/audit-logs
+/admin/blood-donors
+/admin/donations
+/admin/expenses
+/admin/help-requests
+/admin/projects
+/admin/projects/delete
+/admin/site-content
+/admin/site-content/reset
+/auth/google
+/auth/login-password
+/auth/login-pin
+/auth/logout
+/auth/me
+/auth/register-pin
+/blood-donors
+/blood-donors/me
+/daily-sadaqah/me
+/donations
+/donations/my
+/help-requests
+/help-requests/my
+/projects
+/site-content
+/transparency
+/transparency/expenses
+/transparency/summary
+
+MISSING from route:
+ - /admin (used in apps\web\app\login\page.tsx)
+ - /transparency (used in apps\web\app\page.tsx)

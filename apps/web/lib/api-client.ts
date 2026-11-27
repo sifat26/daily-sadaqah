@@ -3,48 +3,128 @@ import {
   ProjectDTO,
   TransparencySummaryDTO,
 } from '../../../packages/shared/src/types/index';
-import { FALLBACK_PROJECTS } from './constants';
+import {
+  ContentMap,
+  DEFAULT_CONTENT,
+  resolveContent,
+} from '../../../packages/shared/src/content/registry';
 import { prisma } from './prisma';
 
-const API_BASE_URL =
-  process.env.NEXT_PUBLIC_API_BASE_URL ||
-  (typeof window !== 'undefined' ? '/api' : 'http://localhost:4000/api');
+// The API lives in this same Next app (`app/api/[...slug]/route.ts`), so both the
+// browser and server-side rendering talk to it. Never point this at a different port
+// unless you have deliberately opted into the API_REWRITE_ENABLED proxy.
+function resolveApiBaseUrl(): string {
+  if (typeof window !== 'undefined') return '/api';
+  const configured = process.env.NEXT_PUBLIC_SITE_URL || process.env.API_INTERNAL_URL;
+  if (configured) return `${configured.replace(/\/+$/, '')}/api`;
+  return `http://127.0.0.1:${process.env.WEB_PORT || 3000}/api`;
+}
+
+const API_BASE_URL = resolveApiBaseUrl();
+
+const SAFE_METHODS = new Set(['GET', 'HEAD', 'OPTIONS']);
+const CSRF_COOKIE = 'ds_csrf';
+const CSRF_HEADER = 'x-csrf-token';
+
+function readCookie(name: string): string | null {
+  if (typeof document === 'undefined') return null;
+  const escaped = name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  const match = document.cookie.match(new RegExp(`(?:^|;\\s*)${escaped}=([^;]*)`));
+  return match ? decodeURIComponent(match[1]) : null;
+}
+
+let csrfTokenFallback: string | null = null;
+
+/**
+ * The session's CSRF token. It is mirrored in the readable `ds_csrf` cookie at
+ * sign-in; when the cookie is missing (older session, private mode) we ask
+ * /auth/me once. Returns null for anonymous visitors, who need no token.
+ */
+async function loadCsrfToken(force = false): Promise<string | null> {
+  if (typeof window === 'undefined') return null;
+  if (!force) {
+    const fromCookie = readCookie(CSRF_COOKIE);
+    if (fromCookie) return fromCookie;
+    if (csrfTokenFallback) return csrfTokenFallback;
+  }
+  try {
+    const res = await fetch(`${API_BASE_URL.replace(/\/+$/, '')}/auth/me`, {
+      credentials: 'include',
+      cache: 'no-store',
+      headers: { Accept: 'application/json' },
+    });
+    if (!res.ok) return null;
+    const json = (await res.json()) as { data?: { csrfToken?: string | null } };
+    csrfTokenFallback = json?.data?.csrfToken ?? null;
+    return csrfTokenFallback;
+  } catch {
+    return null;
+  }
+}
+
+async function sendRequest(
+  url: string,
+  options: RequestInit,
+  method: string,
+  withFreshToken: boolean
+): Promise<Response> {
+  const headers: Record<string, string> = {
+    'Content-Type': 'application/json',
+    'X-Requested-With': 'XMLHttpRequest',
+    ...((options.headers as Record<string, string> | undefined) || {}),
+  };
+
+  if (!SAFE_METHODS.has(method)) {
+    const token = await loadCsrfToken(withFreshToken);
+    if (token) headers[CSRF_HEADER] = token;
+  }
+
+  return fetch(url, {
+    ...options,
+    method,
+    credentials: 'include',
+    cache: options.cache ?? 'no-store',
+    headers,
+  });
+}
+
+async function parseResponse<T>(res: Response): Promise<ApiResponse<T>> {
+  if (!res.ok) {
+    const errorText = await res.text();
+    try {
+      return JSON.parse(errorText) as ApiResponse<T>;
+    } catch {
+      return {
+        success: false,
+        error: {
+          code: `HTTP_${res.status}`,
+          message: `সার্ভার রেসপন্স ত্রুটি: ${res.status}`,
+        },
+      };
+    }
+  }
+  return (await res.json()) as ApiResponse<T>;
+}
 
 export async function apiRequest<T>(
   endpoint: string,
   options: RequestInit = {}
 ): Promise<ApiResponse<T>> {
+  const url = endpoint.startsWith('http')
+    ? endpoint
+    : `${API_BASE_URL.replace(/\/+$/, '')}/${endpoint.replace(/^\/+/, '')}`;
+  const method = (options.method || 'GET').toUpperCase();
+
   try {
-    const url = endpoint.startsWith('http')
-      ? endpoint
-      : `${API_BASE_URL.replace(/\/+$/, '')}/${endpoint.replace(/^\/+/, '')}`;
+    let parsed = await parseResponse<T>(await sendRequest(url, options, method, false));
 
-    const res = await fetch(url, {
-      ...options,
-      credentials: 'include',
-      headers: {
-        'Content-Type': 'application/json',
-        ...(options.headers || {}),
-      },
-    });
-
-    if (!res.ok) {
-      const errorText = await res.text();
-      try {
-        const parsed = JSON.parse(errorText) as ApiResponse<T>;
-        return parsed;
-      } catch {
-        return {
-          success: false,
-          error: {
-            code: `HTTP_${res.status}`,
-            message: `সার্ভার রেসপন্স ত্রুটি: ${res.status}`,
-          },
-        };
-      }
+    // A stale CSRF token (the session was rotated in another tab) is refreshed
+    // once and the request replayed, so the user never sees a confusing failure.
+    if (!parsed.success && parsed.error?.code === 'CSRF_INVALID' && !SAFE_METHODS.has(method)) {
+      parsed = await parseResponse<T>(await sendRequest(url, options, method, true));
     }
 
-    return (await res.json()) as ApiResponse<T>;
+    return parsed;
   } catch (err: unknown) {
     const msg = err instanceof Error ? err.message : String(err);
     return {
@@ -85,13 +165,13 @@ export async function fetchPublicProjects(category?: string): Promise<ProjectDTO
     } catch {
       // Fallback to initial projects if DB query fails
     }
-    return FALLBACK_PROJECTS as unknown as ProjectDTO[];
+    return [];
   }
 
   // Client-side fetch
   const qs = category ? `?category=${encodeURIComponent(category)}` : '';
   const res = await apiRequest<ProjectDTO[]>(`/projects${qs}`, { cache: 'no-store' });
-  return res.success && res.data ? res.data : (FALLBACK_PROJECTS as unknown as ProjectDTO[]);
+  return res.success && res.data ? res.data : [];
 }
 
 export async function fetchProjectBySlug(slug: string): Promise<ProjectDTO | null> {
@@ -123,14 +203,30 @@ export async function fetchProjectBySlug(slug: string): Promise<ProjectDTO | nul
     } catch {
       // Fallback
     }
-    const found = FALLBACK_PROJECTS.find((p) => p.slug === slug);
-    return (found as unknown as ProjectDTO) || null;
+    return null;
   }
 
   const res = await apiRequest<ProjectDTO>(`/projects/${encodeURIComponent(slug)}`, {
     cache: 'no-store',
   });
   return res.success ? res.data : null;
+}
+
+export async function fetchSiteContent(): Promise<ContentMap> {
+  // Server-side render: read straight from Postgres so pages never wait on a fetch.
+  if (typeof window === 'undefined') {
+    try {
+      const rows = await prisma.siteContent.findMany({ select: { key: true, value: true } });
+      const overrides: ContentMap = {};
+      for (const row of rows) overrides[row.key] = row.value;
+      return resolveContent(overrides);
+    } catch {
+      return { ...DEFAULT_CONTENT };
+    }
+  }
+
+  const res = await apiRequest<ContentMap>('/site-content', { cache: 'no-store' });
+  return res.success && res.data ? resolveContent(res.data) : { ...DEFAULT_CONTENT };
 }
 
 export async function fetchTransparencySummary(): Promise<TransparencySummaryDTO | null> {
@@ -189,20 +285,15 @@ export async function fetchTransparencySummary(): Promise<TransparencySummaryDTO
     }
 
     return {
-      totalVerifiedDonationsBdt: 242000,
-      totalApprovedExpensesBdt: 102000,
-      remainingBalanceBdt: 140000,
-      pendingDonationsCount: 1,
-      verifiedDonationsCount: 3,
-      approvedExpensesCount: 3,
+      totalVerifiedDonationsBdt: 0,
+      totalApprovedExpensesBdt: 0,
+      remainingBalanceBdt: 0,
+      pendingDonationsCount: 0,
+      verifiedDonationsCount: 0,
+      approvedExpensesCount: 0,
       receivingNumbers: { bkash, nagad },
-      monthlyReport: [{ month: 'অক্টোবর ২০২৬', donationsBdt: 242000, expensesBdt: 102000 }],
-      projectAllocations: FALLBACK_PROJECTS.map((p) => ({
-        projectId: p.id,
-        projectName: p.name,
-        verifiedDonationsBdt: p.collectedBdt,
-        approvedExpensesBdt: 0,
-      })),
+      monthlyReport: [],
+      projectAllocations: [],
     };
   }
 

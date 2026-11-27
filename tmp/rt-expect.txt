@@ -1,0 +1,11 @@
+110:      assert.strictEqual(wrong.status, 401);
+163:    assert.strictEqual(afterLogout.status, 401);
+289:  recordTest('Donations', '2.4 Unauthorized approval attempt by normal user is blocked with 403', async () => {
+297:    assert.strictEqual(unauthApprove.status, 403);
+298:    assert.strictEqual(unauthApprove.body.error.code, 'FORBIDDEN_ADMIN_ONLY');
+431:    assert.strictEqual(res.status, 403);
+432:    assert.strictEqual(res.body.error.code, 'FORBIDDEN');
+448:    // hr_doc_1 belongs to usr_donor_2 (otherUserAuthHeader). donorAuthHeader must get 403:
+449:    const forbiddenDoc = await httpRequest(
+456:    assert.strictEqual(forbiddenDoc.status, 403);
+457:    assert.strictEqual(forbiddenDoc.body.error.code, 'FORBIDDEN_PRIVATE_DOCUMENT');

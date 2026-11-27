@@ -1,0 +1,6 @@
+registry keys: 141
+duplicates: none
+OK    transparencyPage.allocationEmpty
+OK    transparencyPage.expenseEmpty
+OK    projectsPage.emptyMessage
+OK    home.ctaDonate

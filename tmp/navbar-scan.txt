@@ -1,0 +1,15 @@
+lines=268
+19|canAccessAdmin: boolean;
+23|export function Navbar({ content = DEFAULT_CONTENT }: NavbarProps) {
+27|const [canAccessAdmin, setCanAccessAdmin] = useState(false);
+38|setCanAccessAdmin(res.data.canAccessAdmin);
+91|<Link href="/" className="flex items-center gap-3 group shrink-0" aria-label={content['site.name']}>
+109|<nav className="hidden xl:flex items-center gap-0.5 2xl:gap-1" aria-label="প্রধান নেভিগেশন">
+116|aria-current={active ? 'page' : undefined}
+127|{canAccessAdmin && (
+130|aria-current={isActive('/admin') ? 'page' : undefined}
+179|aria-label={mobileMenuOpen ? 'মেনু বন্ধ করুন' : 'মোবাইল মেনু খুলুন'}
+180|aria-expanded={mobileMenuOpen}
+201|aria-label="মোবাইল নেভিগেশন"
+218|aria-current={active ? 'page' : undefined}
+228|{canAccessAdmin && (

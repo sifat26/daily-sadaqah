@@ -1,0 +1,20 @@
+== apps/web/app/projects/[slug]/page.tsx
+1|import React from 'react';
+2|import { fetchProjectBySlug } from '../../../lib/api-client';
+3|import { formatBdt } from '../../../lib/format';
+4|
+5|export const dynamic = 'force-dynamic';
+6|
+7|export default async function ProjectDetailPage({
+8|  params,
+9|}: {
+== apps/web/app/blood-donors/page.tsx
+1|'use client';
+2|
+3|import React, { useEffect, useState } from 'react';
+4|import Link from 'next/link';
+5|import { apiRequest } from '../../lib/api-client';
+6|import { useSiteContent } from '../../components/providers/SiteContentProvider';
+7|
+8|interface PublicDonor {
+9|  id: string;

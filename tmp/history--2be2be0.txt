@@ -1,0 +1,1 @@
+{"version":1,"resource":"file:///g%3A/VibeBinary/Atikas%20Zone/Atkia-s-Zone-Frontend/src/app/%28commonLayout%29/products/details/%5Bslug%5D/page.tsx","entries":[{"id":"Quyj.tsx","source":"searchReplace.source","timestamp":1788284353544}]}

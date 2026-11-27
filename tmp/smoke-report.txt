@@ -1,0 +1,28 @@
+PASS  server ready  {"port":3120,"base":"http://127.0.0.1:3120"}
+PASS  GET /api/site-content  {"status":200,"code":null,"success":true,"location":null,"snippet":"{\"success\":true,\"data\":{\"site.name\":\"ডেইলি সাদাকা\",\"site.tagline\":\"প্রতিদিনের ছোট্ট দান, কারও জীবনে বড় পরিবর্তন\",\"site."}
+PASS  GET /api/transparency/summary  {"status":200,"code":null,"success":true,"location":null,"snippet":"{\"success\":true,\"data\":{\"totalVerifiedDonationsBdt\":0,\"totalApprovedExpensesBdt\":0,\"remainingBalanceBdt\":0,\"pendingDonat"}
+PASS  GET /api/projects  {"status":200,"code":null,"success":true,"location":null,"snippet":"{\"success\":true,\"data\":[{\"id\":\"proj_general\",\"name\":\"সাধারণ সাদাকা\",\"slug\":\"general-sadaqah\",\"description\":\"প্রতিদিনের ছ"}
+PASS  GET /api/auth/me (anonymous)  {"status":200,"code":null,"success":true,"location":null,"snippet":"{\"success\":true,\"data\":{\"user\":null,\"permissions\":[],\"canAccessAdmin\":false,\"csrfToken\":null}}"}
+PASS  GET /api/admin/donations (anonymous)  {"status":401,"code":"UNAUTHORIZED","success":false,"location":null,"snippet":"{\"success\":false,\"error\":{\"code\":\"UNAUTHORIZED\",\"message\":\"আগে অ্যাডমিন হিসেবে লগইন করুন।\"}}"}
+PASS  GET /api/admin/audit-logs (anonymous)  {"status":401,"code":"UNAUTHORIZED","success":false,"location":null,"snippet":"{\"success\":false,\"error\":{\"code\":\"UNAUTHORIZED\",\"message\":\"আগে অ্যাডমিন হিসেবে লগইন করুন।\"}}"}
+PASS  GET /api/admin/blood-donors (anonymous)  {"status":401,"code":"UNAUTHORIZED","success":false,"location":null,"snippet":"{\"success\":false,\"error\":{\"code\":\"UNAUTHORIZED\",\"message\":\"আগে অ্যাডমিন হিসেবে লগইন করুন।\"}}"}
+PASS  POST /api/admin/projects (anonymous)  {"status":401,"code":"UNAUTHORIZED","success":false,"location":null,"snippet":"{\"success\":false,\"error\":{\"code\":\"UNAUTHORIZED\",\"message\":\"আগে অ্যাডমিন হিসেবে লগইন করুন।\"}}"}
+PASS  PUT /api/daily-sadaqah/me (anonymous)  {"status":401,"code":"UNAUTHORIZED","success":false,"location":null,"snippet":"{\"success\":false,\"error\":{\"code\":\"UNAUTHORIZED\",\"message\":\"দৈনিক সাদাকার সেটিংস সংরক্ষণ করতে আগে লগইন করুন।\"}}"}
+PASS  GET /api/does-not-exist  {"status":404,"code":"NOT_FOUND","success":false,"location":null,"snippet":"{\"success\":false,\"error\":{\"code\":\"NOT_FOUND\",\"message\":\"Route GET /api/does-not-exist not found\"}}"}
+PASS  GET /api/projects/missing-slug  {"status":404,"code":"NOT_FOUND","success":false,"location":null,"snippet":"{\"success\":false,\"error\":{\"code\":\"NOT_FOUND\",\"message\":\"Project not found\"}}"}
+PASS  POST /api/donations (invalid)  {"status":400,"code":"VALIDATION_ERROR","success":false,"location":null,"snippet":"{\"success\":false,\"error\":{\"code\":\"VALIDATION_ERROR\",\"message\":\"সঠিক বাংলাদেশি মোবাইল নম্বর দিন (যেমন: 017XXXXXXXX)।\"}}"}
+PASS  POST /api/help-requests (anonymous)  {"status":401,"code":"UNAUTHORIZED","success":false,"location":null,"snippet":"{\"success\":false,\"error\":{\"code\":\"UNAUTHORIZED\",\"message\":\"সাহায্যের আবেদন জমা দিতে আগে লগইন করুন।\"}}"}
+PASS  POST /api/blood-donors (anonymous)  {"status":401,"code":"UNAUTHORIZED","success":false,"location":null,"snippet":"{\"success\":false,\"error\":{\"code\":\"UNAUTHORIZED\",\"message\":\"রক্তদাতা হিসেবে নিবন্ধনের আগে লগইন করুন।\"}}"}
+PASS  POST /api/auth/login-pin (wrong pin)  {"status":401,"code":"INVALID_CREDENTIALS","success":false,"location":null,"snippet":"{\"success\":false,\"error\":{\"code\":\"INVALID_CREDENTIALS\",\"message\":\"মোবাইল নম্বর বা পিন সঠিক নয়।\"}}"}
+PASS  POST /api/auth/google (forged credential)  {"status":401,"code":"INVALID_GOOGLE_TOKEN","success":false,"location":null,"snippet":"{\"success\":false,\"error\":{\"code\":\"INVALID_GOOGLE_TOKEN\",\"message\":\"গুগল লগইন যাচাই করা যায়নি। আবার চেষ্টা করুন।\"}}"}
+PASS  GET /account redirects to login  {"status":307,"code":null,"success":null,"location":"/login?next=%2Faccount&reason=auth","snippet":"/login?next=%2Faccount&reason=auth"}
+PASS  GET /admin redirects to login  {"status":307,"code":null,"success":null,"location":"/login?next=%2Fadmin&tab=admin&reason=auth","snippet":"/login?next=%2Fadmin&tab=admin&reason=auth"}
+PASS  GET / (home renders)  {"status":200,"shell":true,"crashed":false,"snippet":"<!DOCTYPE html><html lang=\"bn\"><head><meta charSet=\"utf-8\"/><meta name=\"viewport"}
+PASS  GET /projects (renders)  {"status":200,"shell":true,"crashed":false,"snippet":"<!DOCTYPE html><html lang=\"bn\"><head><meta charSet=\"utf-8\"/><meta name=\"viewport"}
+PASS  GET /transparency (renders)  {"status":200,"shell":true,"crashed":false,"snippet":"<!DOCTYPE html><html lang=\"bn\"><head><meta charSet=\"utf-8\"/><meta name=\"viewport"}
+PASS  GET /login (renders)  {"status":200,"shell":true,"crashed":false,"snippet":"<!DOCTYPE html><html lang=\"bn\"><head><meta charSet=\"utf-8\"/><meta name=\"viewport"}
+PASS  GET /donate (renders)  {"status":200,"shell":true,"crashed":false,"snippet":"<!DOCTYPE html><html lang=\"bn\"><head><meta charSet=\"utf-8\"/><meta name=\"viewport"}
+PASS  GET /blood-donors (renders)  {"status":200,"shell":true,"crashed":false,"snippet":"<!DOCTYPE html><html lang=\"bn\"><head><meta charSet=\"utf-8\"/><meta name=\"viewport"}
+PASS  GET /help-requests (renders)  {"status":200,"shell":true,"crashed":false,"snippet":"<!DOCTYPE html><html lang=\"bn\"><head><meta charSet=\"utf-8\"/><meta name=\"viewport"}
+
+ALL SMOKE CHECKS PASSED

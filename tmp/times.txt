@@ -1,0 +1,11 @@
+ Volume in drive G is New Volume
+ Volume Serial Number is 240A-B217
+
+ Directory of G:\Personal project\daily-sadaqah-fullstack\daily-sadaqah\tmp
+
+11/28/2026  03:03 AM               451 dev3100.log
+
+ Directory of G:\Personal project\daily-sadaqah-fullstack\daily-sadaqah\tmp
+
+               1 File(s)            451 bytes
+               0 Dir(s)  106,974,396,416 bytes free

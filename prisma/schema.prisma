@@ -386,3 +386,18 @@ model AuditLog {
   @@index([entityType, entityId])
   @@map("audit_logs")
 }
+
+/// Admin-editable website text. One row per key in the shared content registry.
+/// Pages always fall back to the registry default when a row is missing.
+model SiteContent {
+  id          String   @id @default(cuid())
+  key         String   @unique
+  section     String
+  value       String   @db.Text
+  updatedById String?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@index([section])
+  @@map("site_content")
+}

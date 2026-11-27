@@ -1,0 +1,19 @@
+lines: 2193
+lines containing admin/: 16
+  if (path === 'admin/donations') {
+  if (path === 'admin/expenses') {
+  if (path === 'admin/help-requests') {
+  if (path === 'admin/blood-donors') {
+  if (path === 'admin/audit-logs') {
+  if (path === 'admin/projects') {
+  if (path === 'admin/site-content') {
+  if (path.startsWith('admin/donations/') && path.endsWith('/approve')) {
+  if (path.startsWith('admin/donations/') && path.endsWith('/reject')) {
+  if (path === 'admin/expenses') {
+  if (path.startsWith('admin/help-requests/') && path.endsWith('/approve')) {
+  if (path.startsWith('admin/help-requests/') && path.endsWith('/reject')) {
+  if (path === 'admin/projects') {
+  if (path === 'admin/projects/delete') {
+  if (path === 'admin/site-content' || path === 'admin/site-content/reset') {
+  if (path.startsWith('admin/blood-donors/')) {
+marks: 0

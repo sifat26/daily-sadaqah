@@ -1,0 +1,7 @@
+9787
+  return match ? decodeURIComponent(match[1]) : null;
+          code: `HTTP_${res.status}`,
+    if (!parsed.success && parsed.error?.code === 'CSRF_INVALID' && !SAFE_METHODS.has(method)) {
+        code: 'NETWORK_ERROR',
+  const qs = category ? `?category=${encodeURIComponent(category)}` : '';
+  const res = await apiRequest<ProjectDTO>(`/projects/${encodeURIComponent(slug)}`, {

@@ -1,0 +1,10 @@
+PASS  /  status=200 bytes=66523  main-content=true header=true err=false
+PASS  /donate  status=200 bytes=50880  main-content=true header=true err=false
+PASS  /blood-donors  status=200 bytes=43050  main-content=true header=true err=false
+PASS  /api/projects  status=200 bytes=383  {"success":true,"data":[{"id":"proj_general","name":"সাধারণ সাদাকা","slug":"general-sadaqa
+PASS  /api/site-content  status=200 bytes=8803  {"success":true,"data":{"site.name":"ডেইলি সাদাকা","site.tagline":"প্রতিদিনের ছোট্ট দান, ক
+
+DEV SERVER OK
+ 
+check-exit=0 
+DONE 

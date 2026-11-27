@@ -1,0 +1,89 @@
+
+  // 16. /api/admin/audit-logs
+  if (path === 'admin/audit-logs') {
+    const { error } = await requirePermission(request, PERMISSIONS.AUDIT_VIEW);
+    if (error) return error;
+
+    try {
+      const logs = await prisma.auditLog.findMany({ take: 50, orderBy: { createdAt: 'desc' } });
+      return NextResponse.json({
+        success: true,
+        data: logs.map((l) => ({
+          id: l.id,
+          actorId: l.actorId,
+          action: l.action,
+          entityType: l.entityType,
+          entityId: l.entityId,
+          createdAt: l.createdAt.toISOString(),
+        })),
+      });
+    } catch (e: unknown) {
+      return NextResponse.json({ success: false, error: { message: (e as Error).message } }, { status: 500 });
+    }
+  }
+
+  // 17. /api/admin/projects — the project manager and the expense form both need it
+  if (path === 'admin/projects') {
+    const { error } = await requireAnyPermission(request, [
+      PERMISSIONS.PROJECT_MANAGE,
+      PERMISSIONS.EXPENSE_MANAGE,
+    ]);
+    if (error) return error;
+
+    try {
+      const projects = await prisma.donationProject.findMany({
+        where: { deletedAt: null },
+        orderBy: { createdAt: 'desc' },
+      });
+      return NextResponse.json({
+        success: true,
+        data: projects.map((p) => ({
+          id: p.id,
+          name: p.name,
+          slug: p.slug,
+          description: p.description,
+          category: p.category,
+          imageUrl: p.imageUrl || '/assets/banner.jpg',
+          targetAmountBdt: Number(p.targetAmountBdt),
+          collectedBdt: Number(p.collectedBdt),
+          status: p.status,
+        })),
+      });
+    } catch (e: unknown) {
+      return NextResponse.json({ success: false, error: { message: (e as Error).message } }, { status: 500 });
+    }
+  }
+
+  // 18. /api/site-content — public website text, edited from the admin panel
+  if (path === 'site-content') {
+    return NextResponse.json({ success: true, data: await readSiteContent() });
+  }
+
+  // 19. /api/admin/site-content
+  if (path === 'admin/site-content') {
+    const editor = await getContentEditor(request);
+    if (!editor) return forbidden('এই কাজটি করার অনুমতি আপনার নেই।');
+
+    return NextResponse.json({ success: true, data: { content: await readSiteContent() } });
+  }
+
+  return NextResponse.json({ success: false, error: { message: `Route GET /api/${path} not found` } }, { status: 404 });
+}
+
+// ============================================================================
+// POST Handlers
+// ============================================================================
+export async function POST(
+  request: NextRequest,
+  { params }: { params: { slug: string[] } }
+) {
+  const path = params.slug ? params.slug.join('/') : '';
+  const body = await request.json().catch(() => ({}));
+
+  // Signing out is the one mutation that must work with an expired session/CSRF
+  // token, otherwise a user could get stuck signed in on a shared device.
+  if (path === 'auth/logout') return logout(request);
+
+  // One origin + CSRF gate for every mutation below.
+  const gate = await mutationGate(request, path);
+  if (gate) return gate;

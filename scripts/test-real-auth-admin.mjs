@@ -133,11 +133,17 @@ async function runTests() {
     console.log('✓ User login with secret PIN verified successfully!');
 
     // 7. Google OAuth Login
-    console.log('\n[Test 7] Testing 1-Click Google Sign-In...');
+    console.log('\n[Test 7] Testing Google Sign-In refuses forged credentials...');
+    // The handler verifies the ID token against Google's public keys, so a
+    // client-declared e-mail must be rejected. A real sign-in requires a genuine
+    // `credential`, which cannot be produced offline.
     const googleRes = await fetch('http://localhost:3005/api/auth/google', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
+        // The route only trusts a Google-signed `credential`; the email/name/
+        // googleId body fields below are deliberately ignored by the handler.
+        credential: 'forged-token-value',
         email: 'testdonor@gmail.com',
         name: 'গুগল টেস্ট দাতা',
         googleId: 'g_9911882233',
@@ -145,10 +151,23 @@ async function runTests() {
     });
     const googleJson = await googleRes.json();
     console.log('Google Sign-In Response:', googleJson);
-    if (!googleJson.success || googleJson.data?.user?.email !== 'testdonor@gmail.com') {
-      throw new Error('Google Sign-In failed: ' + JSON.stringify(googleJson));
+    if (googleRes.status !== 401 || googleJson.success || googleJson.error?.code !== 'INVALID_GOOGLE_TOKEN') {
+      throw new Error('Forged Google credential was not rejected: ' + JSON.stringify(googleJson));
     }
-    console.log('✓ Google Sign-In verified successfully!');
+    console.log('✓ Forged Google credential rejected with INVALID_GOOGLE_TOKEN');
+
+    // 8. Anonymous callers must get 401 (login) rather than 403 (role) so the UI
+    // knows whether to send the visitor to /login or to a permission request.
+    console.log('\n[Test 8] Testing anonymous admin access is rejected with 401...');
+    for (const path of ['/api/admin/donations', '/api/admin/audit-logs', '/api/admin/blood-donors']) {
+      const anonRes = await fetch('http://localhost:3005' + path);
+      const anonJson = await anonRes.json();
+      console.log(`${path} -> ${anonRes.status} ${anonJson.error?.code || ''}`);
+      if (anonRes.status !== 401 || anonJson.error?.code !== 'UNAUTHORIZED') {
+        throw new Error(`Anonymous ${path} was not rejected with 401: ${JSON.stringify(anonJson)}`);
+      }
+    }
+    console.log('✓ Anonymous admin requests rejected with 401 UNAUTHORIZED');
 
     console.log('\n======================================================');
     console.log('🎉 ALL TESTS PASSED: Real Auth & Admin APIs 100% WORKING');

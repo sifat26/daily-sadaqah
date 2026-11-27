@@ -1,0 +1,48 @@
+ M .env.example
+ M .gitignore
+ M README.md
+ M apps/api/package.json
+ M apps/api/src/services/db.ts
+ M apps/web/app/account/page.tsx
+ M apps/web/app/admin/page.tsx
+ M apps/web/app/api/[...slug]/route.ts
+ M apps/web/app/blood-donors/page.tsx
+ M apps/web/app/help-requests/page.tsx
+ M apps/web/app/layout.tsx
+ M apps/web/app/login/page.tsx
+ M apps/web/app/page.tsx
+ M apps/web/app/projects/page.tsx
+ M apps/web/app/transparency/page.tsx
+ M apps/web/components/layout/Footer.tsx
+ M apps/web/components/layout/Navbar.tsx
+ M apps/web/lib/api-client.ts
+ D apps/web/lib/constants.ts
+ M apps/web/next.config.mjs
+ M apps/web/package.json
+ D homepage_test.html
+ M package.json
+ M packages/shared/src/index.ts
+ M prisma/schema.prisma
+ M prisma/seed.ts
+ M scripts/run-tests.mjs
+ M scripts/seed-neon.mjs
+ M scripts/test-real-auth-admin.mjs
+?? .vscode/
+?? apps/api/src/services/fixtures.ts
+?? apps/web/components/HighlightedText.tsx
+?? apps/web/components/admin/
+?? apps/web/components/providers/
+?? apps/web/lib/password.ts
+?? apps/web/lib/session.ts
+?? apps/web/lib/site-content.ts
+?? apps/web/lib/validation.ts
+?? apps/web/middleware.ts
+?? calls.txt
+?? packages/shared/src/auth/
+?? packages/shared/src/content/
+?? routes.txt
+?? scripts/dev-ports.mjs
+?? scripts/dev-run.mjs
+?? scripts/reset-demo-data.mjs
+?? tmp/
+?? zod.txt

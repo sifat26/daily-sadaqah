@@ -1,0 +1,12 @@
+1840: const { user: adminUser } = await requireAnyPermission(request, [PERMISSIONS.EXPENSE_MANAGE, PERMISSIONS.PROJECT_MANAGE]);
+1841: if (!adminUser) return forbidden('এই কাজটি করার অনুমতি আপনার নেই।');
+1842: if (!adminUser) return NextResponse.json({ success: false, error: { message: 'অ্যাডমিন ইউজার পাওয়া যায়নি।' } }, { status: 401 });
+1854: createdById: adminUser.id,
+1855: approvedById: adminUser.id,
+1861: actorId: adminUser.id,
+1884: const { user: adminUser } = await requirePermission(request, PERMISSIONS.HELP_REQUEST_REVIEW);
+1885: if (!adminUser) return forbidden('এই কাজটি করার অনুমতি আপনার নেই।');
+1892: reviewedById: adminUser.id,
+1911: const { user: adminUser } = await requirePermission(request, PERMISSIONS.HELP_REQUEST_REVIEW);
+1912: if (!adminUser) return forbidden('এই কাজটি করার অনুমতি আপনার নেই।');
+1919: reviewedById: adminUser.id,

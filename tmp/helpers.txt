@@ -1,0 +1,250 @@
+function getDecoyHash() {
+  if (!decoyHash) decoyHash = await hashSecret(crypto.randomBytes(24).toString('hex'));
+  return decoyHash;
+}
+
+function clientIp(request: NextRequest) {
+  const forwarded = request.headers.get('x-forwarded-for');
+  if (forwarded) return forwarded.split(',')[0].trim();
+  return request.headers.get('x-real-ip') || 'unknown';
+}
+
+/**
+ * Throttles sign-in attempts per identifier and per IP using the existing
+ * otp_verifications table (phone = "login:<identifier>"), so no schema change is
+ * needed and old rows expire on their own.
+ */
+async function loginThrottle(identifier: string, ip: string): Promise<{ blocked: boolean; key: string }> {
+  const key = `login:${identifier.toLowerCase()}`;
+  try {
+    const row = await prisma.otpVerification.findFirst({
+      where: { phone: key, verifiedAt: null, expiresAt: { gt: new Date() } },
+      orderBy: { createdAt: 'desc' },
+    });
+    if (row && row.attempts >= row.maxAttempts) {
+      return { blocked: true, key };
+    }
+    const ipRow = await prisma.otpVerification.findFirst({
+      where: { phone: `login-ip:${ip}`, verifiedAt: null, expiresAt: { gt: new Date() } },
+      orderBy: { createdAt: 'desc' },
+    });
+    if (ipRow && ipRow.attempts >= ipRow.maxAttempts) {
+      return { blocked: true, key };
+    }
+  } catch {
+    // If the throttle store is unreachable we fail open on *counting* but the
+    // password check below still gates access.
+  }
+  return { blocked: false, key };
+}
+
+async function recordLoginFailure(key: string, ip: string) {
+  const now = new Date();
+  const expiresAt = new Date(now.getTime() + LOGIN_WINDOW_MS);
+  for (const [phone, maxAttempts] of [
+    [key, MAX_LOGIN_ATTEMPTS],
+    [`login-ip:${ip}`, MAX_IP_LOGIN_ATTEMPTS],
+  ] as const) {
+    try {
+      const existing = await prisma.otpVerification.findFirst({
+        where: { phone, verifiedAt: null, expiresAt: { gt: now } },
+        orderBy: { createdAt: 'desc' },
+      });
+      if (existing) {
+        await prisma.otpVerification.update({
+          where: { id: existing.id },
+          data: { attempts: existing.attempts + 1 },
+        });
+      } else {
+        await prisma.otpVerification.create({
+          data: {
+            phone,
+            otpHash: crypto.createHash('sha256').update(phone + now.toISOString()).digest('hex'),
+            expiresAt,
+            maxAttempts,
+            ipAddress: ip,
+          },
+        });
+      }
+    } catch {
+      // never let throttle bookkeeping break a login attempt
+    }
+  }
+}
+
+/**
+ * Counts an action (sign-ups from one IP, password changes, ...) in the same
+ * lightweight table the login limiter uses, so no schema change is needed.
+ * Returns true once the caller is over the limit.
+ */
+async function isRateLimited(key: string, maxAttempts: number, windowMs: number): Promise<boolean> {
+  const now = new Date();
+  try {
+    const row = await prisma.otpVerification.findFirst({
+      where: { phone: key, verifiedAt: null, expiresAt: { gt: now } },
+      orderBy: { createdAt: 'desc' },
+    });
+    if (row) {
+      if (row.attempts >= maxAttempts) return true;
+      await prisma.otpVerification.update({ where: { id: row.id }, data: { attempts: row.attempts + 1 } });
+      return false;
+    }
+    await prisma.otpVerification.create({
+      data: {
+        phone: key,
+        otpHash: crypto.createHash('sha256').update(`${key}:${now.toISOString()}`).digest('hex'),
+        expiresAt: new Date(now.getTime() + windowMs),
+        maxAttempts,
+        ipAddress: 'n/a',
+      },
+    });
+    return false;
+  } catch {
+    // Bookkeeping must never break the request; the real checks still apply.
+    return false;
+  }
+}
+
+async function clearLoginFailures(key: string, ip: string) {
+  try {
+    await prisma.otpVerification.updateMany({
+      where: { phone: { in: [key, `login-ip:${ip}`] }, verifiedAt: null },
+      data: { verifiedAt: new Date() },
+    });
+  } catch {
+    // ignore
+  }
+}
+
+/**
+ * Rejects cross-site form posts. The session cookie is SameSite=Lax already, but
+ * this closes the gap for browsers/extensions that send it anyway.
+ */
+function rejectCrossSite(request: NextRequest) {
+  const origin = request.headers.get('origin');
+  if (!origin) return null; // same-origin fetch from the app may omit Origin on some browsers
+  try {
+    const originHost = new URL(origin).host;
+    const targetHost = request.headers.get('host');
+    if (targetHost && originHost !== targetHost) {
+      return forbidden('অনুরোধটি বিশ্বস্ত সাইট থেকে আসেনি। পুনরায় চেষ্টা করুন।');
+    }
+  } catch {
+    return forbidden('অনুরোধটি যাচাই করা যায়নি।');
+  }
+  return null;
+}
+
+type GoogleTokenPayload = { email: string; sub: string; name?: string; aud: string };
+
+/**
+ * Validates a Google ID token with Google's tokeninfo endpoint. Signature, expiry
+ * and audience are all checked by Google; we only compare the audience when a
+ * client id is configured, so dev builds without one still work.
+ */
+async function verifyGoogleIdToken(token: string, expectedAudience: string): Promise<GoogleTokenPayload | null> {
+  try {
+    const response = await fetch(`https://oauth2.googleapis.com/tokeninfo?id_token=${encodeURIComponent(token)}`, {
+      cache: 'no-store',
+    });
+    if (!response.ok) return null;
+    const payload = (await response.json()) as Partial<GoogleTokenPayload> & { email_verified?: string };
+    if (!payload.email || !payload.sub) return null;
+    if (payload.email_verified === 'false') return null;
+    if (expectedAudience && payload.aud !== expectedAudience) return null;
+    return { email: payload.email, sub: payload.sub, name: payload.name, aud: payload.aud || '' };
+  } catch {
+    return null;
+  }
+}
+
+async function readSiteContent(): Promise<ContentMap> {
+  try {
+    const rows = await prisma.siteContent.findMany({ select: { key: true, value: true } });
+    const overrides: ContentMap = {};
+    for (const row of rows) overrides[row.key] = row.value;
+    return resolveContent(overrides);
+  } catch {
+    return { ...DEFAULT_CONTENT };
+  }
+}
+
+/** Returns the signed-in user only when they may edit website content. */
+async function getContentEditor(request: NextRequest) {
+  const user = await getSessionUser(request);
+  if (!user) return null;
+  return permissionsForRole(user.role.name).includes(PERMISSIONS.CONTENT_EDIT) ? user : null;
+}
+
+function getReceivingNumbers() {
+  return {
+    bkash: process.env.BKASH_RECEIVING_NUMBER || '01681253714',
+    nagad: process.env.NAGAD_RECEIVING_NUMBER || '01681253714',
+  };
+}
+
+/**
+ * The signed-in user, or null. Every session rule (expiry, revocation, deleted
+ * accounts, inactive status) lives in lib/session, so API routes and page-level
+ * guards can never disagree about who is signed in.
+ */
+async function getSessionUser(request: NextRequest) {
+  const ctx = await getRequestSession(request);
+  return ctx?.user ?? null;
+}
+
+/**
+ * Refuses a mutating request that carries a session cookie but not that
+ * session's CSRF token (double-submit check). Anonymous requests hold no
+ * ambient authority to abuse, so they pass through to the origin check.
+ */
+async function requireCsrf(request: NextRequest): Promise<NextResponse | null> {
+  const ctx = await getRequestSession(request);
+  if (!ctx) return null;
+  if (hasValidCsrfToken(request, ctx)) return null;
+  return NextResponse.json(
+    {
+      success: false,
+      error: {
+        code: 'CSRF_INVALID',
+        message: 'নিরাপত্তা টোকেন যাচাই করা যায়নি। পেজটি রিফ্রেশ করে আবার চেষ্টা করুন।',
+      },
+    },
+    { status: 403 }
+  );
+}
+
+// Admin-only routes must never fall back to "the first admin user in the database" —
+// that let any anonymous visitor change site data. Callers must be signed in with a
+// role that actually holds the permission the route needs.
+
+/**
+ * Each admin route names the single capability it needs, so the navigation the panel
+ * shows and what the server actually allows can never drift apart.
+ */
+async function requirePermission(request: NextRequest, permission: Permission) {
+  return requireAnyPermission(request, [permission]);
+}
+
+/** Use when a panel needs read access from more than one kind of role. */
+async function requireAnyPermission(request: NextRequest, allowed: Permission[]) {
+  const user = await getSessionUser(request);
+  if (!user) return { user: null, error: forbidden('আগে অ্যাডমিন হিসেবে লগইন করুন।') };
+  if (!canAccessAdminPanel(user.role?.name)) {
+    return { user: null, error: forbidden('এই কাজটি করার অনুমতি আপনার নেই।') };
+  }
+  const granted = permissionsForRole(user.role?.name);
+  if (!allowed.some((permission) => granted.includes(permission))) {
+    return { user: null, error: forbidden('আপনার একাউন্টে এই কাজটি করার অনুমতি নেই। প্রয়োজনে সুপার অ্যাডমিনের সাথে যোগাযোগ করুন।') };
+  }
+  return { user, error: null };
+}
+
+function forbidden(message: string) {
+  return NextResponse.json({ success: false, error: { code: 'FORBIDDEN', message } }, { status: 403 });
+}
+
+/**
+ * Creates a database-backed session and sets both cookies: the httpOnly session
+ * token and the readable CSRF token. Only the token's sha256 is stored.
+ */

@@ -1,0 +1,160 @@
+
+      const msg = e instanceof Error ? e.message : 'দান সংরক্ষণে সমস্যা হয়েছে।';
+      return NextResponse.json({ success: false, error: { message: msg } }, { status: 500 });
+    }
+  }
+
+  // --------------------------------------------------------------------------
+  // Real Authentication: Phone/Email + Secret PIN/Password Login
+  // --------------------------------------------------------------------------
+  if (path === 'auth/login-password' || path === 'auth/login-pin') {
+    const identifier = (body.identifier || body.phone || body.email || '').trim();
+    const secret = (body.password || body.pin || '').trim();
+
+    if (!identifier || !secret) {
+      return NextResponse.json({ success: false, error: { message: 'মোবাইল নম্বর/ইমেইল এবং পাসওয়ার্ড/পিন দিন।' } }, { status: 400 });
+    }
+
+    const crossSite = rejectCrossSite(request);
+    if (crossSite) return crossSite;
+
+    const ip = clientIp(request);
+    const throttle = await loginThrottle(identifier, ip);
+    if (throttle.blocked) {
+      return NextResponse.json({
+        success: false,
+        error: { message: 'অনেকবার ভুল পাসওয়ার্ড দেওয়া হয়েছে। ১৫ মিনিট পর আবার চেষ্টা করুন।' },
+      }, { status: 429 });
+    }
+
+    try {
+      const user = await prisma.user.findFirst({
+        where: {
+          OR: [{ phone: identifier }, { email: identifier }],
+        },
+        include: { role: true },
+      });
+
+      if (!user) {
+        // Burn the same amount of time as a real verification.
+        await verifySecret(secret, await getDecoyHash());
+        await recordLoginFailure(throttle.key, ip);
+        return NextResponse.json({ success: false, error: { message: 'মোবাইল নম্বর বা পাসওয়ার্ড সঠিক নয়।' } }, { status: 401 });
+      }
+
+      if (user.status !== 'ACTIVE') {
+        return NextResponse.json({ success: false, error: { message: 'এই একাউন্টটি বন্ধ আছে। সহায়তার জন্য যোগাযোগ করুন।' } }, { status: 403 });
+      }
+
+      // An account with no stored secret must never be loggable-into. Previously a
+      // missing hash skipped the comparison entirely *and* saved whatever the caller
+      // sent, which let anyone take over any hash-less account.
+      if (!user.passwordHash) {
+        await verifySecret(secret, await getDecoyHash());
+        await recordLoginFailure(throttle.key, ip);
+        return NextResponse.json({
+          success: false,
+          error: { message: 'এই একাউন্টে পাসওয়ার্ড সেট করা নেই। অনুগ্রহ করে অ্যাডমিনের সাথে যোগাযোগ করুন।' },
+        }, { status: 401 });
+      }
+
+      const ok = await verifySecret(secret, user.passwordHash);
+      if (!ok) {
+        await recordLoginFailure(throttle.key, ip);
+        return NextResponse.json({ success: false, error: { message: 'ভুল পিন বা পাসওয়ার্ড। অনুগ্রহ করে পুনরায় সঠিক তথ্য দিন।' } }, { status: 401 });
+      }
+
+      await clearLoginFailures(throttle.key, ip);
+
+      // Upgrade old unsalted sha256 rows to scrypt on their next successful login.
+      if (needsRehash(user.passwordHash)) {
+        await prisma.user.update({
+          where: { id: user.id },
+          data: { passwordHash: await hashSecret(secret) },
+        });
+      }
+
+      const response = NextResponse.json({
+        success: true,
+        data: {
+          user: {
+            id: user.id,
+            phone: user.phone,
+            email: user.email,
+            name: user.name,
+            role: user.role.name,
+          },
+        },
+      });
+
+      return await createSessionForUser(user, response);
+    } catch (e: unknown) {
+      return NextResponse.json({ success: false, error: { message: 'লগইনে সমস্যা হয়েছে। আবার চেষ্টা করুন।' } }, { status: 500 });
+    }
+  }
+
+  // --------------------------------------------------------------------------
+  // Real Authentication: Sign Up with Phone + Secret PIN
+  // --------------------------------------------------------------------------
+  if (path === 'auth/register-pin') {
+    const phone = (body.phone || '').trim();
+    const pin = (body.pin || body.password || '').trim();
+    const name = (body.name || '').trim();
+
+    if (!phone || !pin) {
+      return NextResponse.json({ success: false, error: { message: 'মোবাইল নম্বর এবং গোপন পিন দিন।' } }, { status: 400 });
+    }
+
+    if (pin.length < 4) {
+      return NextResponse.json({ success: false, error: { message: 'পিন কোড কমপক্ষে ৪ সংখ্যার হতে হবে।' } }, { status: 400 });
+    }
+
+    try {
+      const existing = await prisma.user.findUnique({ where: { phone } });
+      if (existing) {
+        return NextResponse.json({
+          success: false,
+          error: { message: 'এই মোবাইল নম্বর দিয়ে ইতিমধ্যে একাউন্ট রয়েছে। অনুগ্রহ করে লগইন করুন।' },
+        }, { status: 409 });
+      }
+
+      let userRole = await prisma.role.findUnique({ where: { name: 'USER' } });
+      if (!userRole) {
+        userRole = await prisma.role.create({ data: { name: 'USER', description: 'Regular User' } });
+      }
+
+      const passwordHash = await hashSecret(pin);
+
+      const newUser = await prisma.user.create({
+        data: {
+          phone,
+          name: name || 'সম্মানিত সদস্য',
+          passwordHash,
+          roleId: userRole.id,
+          status: 'ACTIVE',
+        },
+        include: { role: true },
+      });
+
+      const response = NextResponse.json({
+        success: true,
+        data: {
+          user: {
+            id: newUser.id,
+            phone: newUser.phone,
+            name: newUser.name,
+            role: newUser.role.name,
+          },
+        },
+      });
+
+      return await createSessionForUser(newUser, response);
+    } catch (e: unknown) {
+      return NextResponse.json({ success: false, error: { message: (e as Error).message } }, { status: 500 });
+    }
+  }
+
+  // --------------------------------------------------------------------------
+  // Google Sign-In — the ID token is verified server-side with Google.
+  // --------------------------------------------------------------------------
+  if (path === 

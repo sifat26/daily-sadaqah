@@ -4,9 +4,9 @@
   "private": true,
   "main": "./dist/server.js",
   "scripts": {
-    "dev": "tsx watch src/server.ts",
+    "dev": "node ../../scripts/dev-run.mjs api",
     "build": "node ../../scripts/build-package.mjs",
-    "start": "node ../../dist/apps/api/src/server.js",
+    "start": "node ../../scripts/dev-run.mjs api --prod",
     "test": "node ../../scripts/run-tests.mjs --suite=integration"
   },
   "dependencies": {

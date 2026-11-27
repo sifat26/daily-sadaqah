@@ -1,0 +1,16 @@
+85|
+86|          <div className="flex flex-wrap items-center justify-between gap-4 pt-2">
+87|            <span className="text-xs font-bold text-primary bg-white px-3 py-1 rounded-lg border border-gray-200">
+88|              লক্ষ্যের {pct}% সম্পন্ন হয়েছে
+89|            </span>
+90|            <a
+91|              href={`/donate?project=${encodeURIComponent(project.id)}`}
+92|              className="px-6 py-2.5 rounded-xl bg-primary hover:bg-darkGreen text-white font-bold text-sm shadow-sm transition-all"
+93|            >
+94|              এই প্রকল্পে সরাসরি দান করুন →
+95|            </a>
+96|          </div>
+97|        </div>
+98|
+99|        {/* Manual Payment Instruction Box */}
+100|        <div className="p-4 rounded-2xl bg-white border border-gray-200 text-xs text-textMuted flex items-start gap-3">

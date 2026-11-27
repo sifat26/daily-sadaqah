@@ -1,0 +1,76 @@
+
+  // --------------------------------------------------------------------------
+  // Blood Donor Registration / Update
+  // --------------------------------------------------------------------------
+  if (path === 'blood-donors') {
+    const user = await getSessionUser(request);
+    if (!user) return unauthorized('রক্তদাতা হিসেবে নিবন্ধনের আগে লগইন করুন।');
+
+    const displayName = cleanText(body.displayName, 80);
+    const district = cleanText(body.district, 60);
+    const area = cleanText(body.area, 80);
+    const phone = parseBdPhone(body.contactPhone);
+
+    // The form sends 'A+', older clients sent 'A_POS' — both end up in the enum.
+    const groupInput = typeof body.bloodGroup === 'string' ? body.bloodGroup.trim().toUpperCase() : '';
+    const displayGroup = groupInput.replace('_POS', '+').replace('_NEG', '-');
+    const bloodGroup = BLOOD_GROUPS[displayGroup as keyof typeof BLOOD_GROUPS];
+
+    if (!displayName) return badRequest('আপনার নাম লিখুন।');
+    if (!bloodGroup) return badRequest('রক্তের গ্রুপ নির্বাচন করুন।');
+    if (!district) return badRequest('জেলা লিখুন।');
+    if (!area) return badRequest('এলাকা লিখুন।');
+    if (!phone) return badRequest('সঠিক মোবাইল নম্বর দিন (যেমন: 017XXXXXXXX)।');
+
+    let lastDonationDate: Date | null = null;
+    if (body.lastDonationDate) {
+      lastDonationDate = parseIsoDate(body.lastDonationDate);
+      if (!lastDonationDate) return badRequest('শেষ রক্তদানের তারিখ সঠিকভাবে দিন (YYYY-MM-DD)।');
+    }
+
+    // Whole blood can usually be donated again after 90 days; the date is only a
+    // private scheduling aid, never shown to the public.
+    const estimatedNextDate = lastDonationDate
+      ? new Date(lastDonationDate.getTime() + 90 * 24 * 60 * 60 * 1000)
+      : null;
+
+    try {
+      const data = {
+        displayName,
+        bloodGroup,
+        district,
+        area,
+        contactPhone: phone.e164,
+        publicPhoneConsent: Boolean(body.publicPhoneConsent),
+        lastDonationDate,
+        estimatedNextDate,
+        isAvailable: typeof body.isAvailable === 'boolean' ? body.isAvailable : true,
+        isActive: true,
+      };
+
+      const donor = await prisma.bloodDonor.upsert({
+        where: { userId: user.id },
+        update: data,
+        create: { userId: user.id, ...data },
+      });
+
+      return NextResponse.json({
+        success: true,
+        data: {
+          message: 'রক্তদাতা হিসেবে আপনার তথ্য সফলভাবে সংরক্ষণ হয়েছে। ধন্যবাদ!',
+          id: donor.id,
+          displayName: donor.displayName,
+          bloodGroup: displayGroup,
+          district: donor.district,
+          area: donor.area,
+          contactPhone: donor.contactPhone,
+          publicPhoneConsent: donor.publicPhoneConsent,
+          lastDonationDate: lastDonationDate ? lastDonationDate.toISOString().split('T')[0] : undefined,
+          estimatedNextDate: estimatedNextDate ? estimatedNextDate.toISOString().split('T')[0] : undefined,
+          isAvailable: donor.isAvailable,
+        },
+      });
+    } catch (e: unknown) {
+      return NextResponse.json({ success: false, error: { message: (e as Error).message } }, { status: 500 });
+    }
+  }

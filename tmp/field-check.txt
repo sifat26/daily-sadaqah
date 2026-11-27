@@ -1,0 +1,5 @@
+581:          maskedPhone: d.contactPhone.slice(0, 6) + '*****' + d.contactPhone.slice(-2),
+585:          medicalDisclaimer: 'রক্তদানের পূর্বে চিকিৎসকের পরামর্শ ও পরীক্ষা আবশ্যক।',
+858:          donorName: d.donorName || 'সম্মানিত দাতা',
+1132:          donorName: cleanText(body.donorName, 80) || currentUser?.name || 'সম্মানিত দাতা',
+1134:          isAnonymous: Boolean(body.isAnonymous),

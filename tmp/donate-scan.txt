@@ -1,0 +1,20 @@
+lines=530
+35|const [receivingNumbers, setReceivingNumbers] = useState<{ bkash: string; nagad: string }>({
+52|void apiRequest<{ receivingNumbers: { bkash: string; nagad: string } }>('/transparency/summary')
+54|if (res.success && res.data?.receivingNumbers) {
+56|bkash: res.data.receivingNumbers.bkash || '01681253714',
+57|nagad: res.data.receivingNumbers.nagad || '01681253714',
+131|<div className="grid sm:grid-cols-2 gap-4 mb-8" role="radiogroup" aria-label="পেমেন্ট মাধ্যম নির্বাচন">
+134|role="radio"
+135|aria-checked={provider === 'BKASH'}
+136|tabIndex={0}
+138|onKeyDown={(e) => {
+175|{receivingNumbers.bkash}
+182|handleCopy(receivingNumbers.bkash, 'bkash');
+200|role="radio"
+201|aria-checked={provider === 'NAGAD'}
+202|tabIndex={0}
+204|onKeyDown={(e) => {
+241|{receivingNumbers.nagad}
+248|handleCopy(receivingNumbers.nagad, 'nagad');
+288|{receivingNumbers.bkash} নম্বরে টাকা পাঠান

@@ -1,24 +1,26 @@
 import React from 'react';
+import Link from 'next/link';
 import { fetchPublicProjects } from '../../lib/api-client';
+import { getSiteContent } from '../../lib/site-content';
 import { formatBdt } from '../../lib/format';
 
 export const dynamic = 'force-dynamic';
 
 export default async function ProjectsPage() {
-  const projects = await fetchPublicProjects();
+  const [projects, content] = await Promise.all([fetchPublicProjects(), getSiteContent()]);
 
   return (
     <div className="max-w-6xl mx-auto px-4 py-10 space-y-8">
       {/* Header */}
       <div className="text-center max-w-2xl mx-auto space-y-2">
         <span className="inline-block px-3 py-1 rounded-full bg-emerald-100 text-darkGreen font-bold text-xs uppercase tracking-wider">
-          সাদাকা ও অনুদান প্রকল্পসমূহ
+          {content['projectsPage.badge']}
         </span>
         <h1 className="text-3xl sm:text-4xl font-extrabold text-darkGreen tracking-tight">
-          আমাদের চলমান ৯টি স্থায়ী প্রকল্প
+          {content['projectsPage.title']}
         </h1>
         <p className="text-textMuted text-sm leading-relaxed">
-          ডেইলি সাদাকা প্ল্যাটফর্মের প্রতিটি খাতের অনুদান সরাসরি মাঠপর্যায়ে অসহায় মানুষদের সেবায় ব্যয় করা হয়। আপনার সামর্থ্য অনুযায়ী যেকোনো খাতে অংশ নিন।
+          {content['projectsPage.description']}
         </p>
       </div>
 
@@ -28,22 +30,30 @@ export default async function ProjectsPage() {
           <span className="text-2xl">📱</span>
           <div>
             <div className="font-bold text-darkGreen text-sm">
-              বিকাশ ও নগদ পার্সোনাল নম্বর: <span className="font-mono text-primary text-base font-extrabold select-all">01681253714</span>
+              {content['projectsPage.numberLabel']} <span className="font-mono text-primary text-base font-extrabold select-all">{content['donate.bkashNumber']}</span>
             </div>
             <div className="text-xs text-textMuted">
-              যেকোনো প্রকল্পে অনুদানের জন্য Send Money করে প্রাপ্ত TrxID ফর্মের মাধ্যমে জমা দিন।
+              {content['donate.notice']}
             </div>
           </div>
         </div>
-        <a
+        <Link
           href="/donate"
           className="px-4 py-2 rounded-xl bg-primary hover:bg-darkGreen text-white font-bold text-xs shadow-xs transition-all"
         >
-          সরাসরি দান করুন →
-        </a>
+          {content['projectsPage.sendMoneyButton']} →
+        </Link>
       </div>
 
       {/* Projects Grid */}
+      {projects.length === 0 ? (
+        <div className="bg-white rounded-2xl border-2 border-dashed border-emerald-200 p-10 text-center space-y-2">
+          <span className="text-3xl">🌱</span>
+          <p className="text-sm font-semibold text-textMuted leading-relaxed max-w-md mx-auto">
+            {content['projectsPage.emptyMessage']}
+          </p>
+        </div>
+      ) : (
       <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
         {projects.map((p) => {
           const pct = Math.min(
@@ -61,7 +71,7 @@ export default async function ProjectsPage() {
                     {p.category}
                   </span>
                   <span className="text-xs font-bold text-primary bg-emerald-50/50 px-2 py-0.5 rounded">
-                    {pct}% সংগৃহীত
+                    {pct}% {content['projectsPage.percentSuffix']}
                   </span>
                 </div>
 
@@ -73,8 +83,8 @@ export default async function ProjectsPage() {
                 {/* Progress Details */}
                 <div className="bg-surfaceBg p-3 rounded-xl border border-gray-100 mb-4">
                   <div className="flex justify-between text-xs font-bold mb-1.5">
-                    <span className="text-textMain">যাচাইকৃত সংগৃহীত: {formatBdt(p.collectedBdt)}</span>
-                    <span className="text-textMuted">লক্ষ্য: {formatBdt(p.targetAmountBdt)}</span>
+                    <span className="text-textMain">{content['projects.collectedLabel']}: {formatBdt(p.collectedBdt)}</span>
+                    <span className="text-textMuted">{content['projects.targetLabel']}: {formatBdt(p.targetAmountBdt)}</span>
                   </div>
                   <div className="w-full h-2.5 bg-gray-200 rounded-full overflow-hidden">
                     <div
@@ -86,24 +96,25 @@ export default async function ProjectsPage() {
 
                 {/* Card Action Buttons */}
                 <div className="flex items-center gap-2">
-                  <a
+                  <Link
                     href={`/projects/${p.slug}`}
                     className="flex-1 text-center py-2.5 rounded-xl border border-primary/40 text-darkGreen font-bold text-xs hover:bg-emerald-50 transition-colors"
                   >
-                    বিস্তারিত দেখুন
-                  </a>
-                  <a
+                    {content['projectsPage.detailButton']}
+                  </Link>
+                  <Link
                     href={`/donate?project=${encodeURIComponent(p.id)}`}
                     className="flex-1 text-center py-2.5 rounded-xl bg-primary hover:bg-darkGreen text-white font-bold text-xs transition-colors shadow-xs"
                   >
-                    দান করুন
-                  </a>
+                    {content['projects.donateButton']}
+                  </Link>
                 </div>
               </div>
             </div>
           );
         })}
       </div>
+      )}
     </div>
   );
 }

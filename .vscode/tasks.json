@@ -1,0 +1,54 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "Daily Sadaqah: dev (web + api)",
+      "detail": "Checks ports 3000/4000, then starts web and api",
+      "type": "shell",
+      "command": "pnpm dev",
+      "options": { "cwd": "${workspaceFolder}" },
+      "isBackground": true,
+      "problemMatcher": [],
+      "group": { "kind": "build", "isDefault": true },
+      "presentation": { "reveal": "always", "panel": "dedicated" }
+    },
+    {
+      "label": "Daily Sadaqah: dev web",
+      "detail": "Next.js frontend on WEB_PORT (default 3000)",
+      "type": "shell",
+      "command": "pnpm dev:web",
+      "options": { "cwd": "${workspaceFolder}" },
+      "isBackground": true,
+      "problemMatcher": [],
+      "presentation": { "reveal": "always", "panel": "dedicated" }
+    },
+    {
+      "label": "Daily Sadaqah: dev api",
+      "detail": "API server on API_PORT (default 4000)",
+      "type": "shell",
+      "command": "pnpm dev:api",
+      "options": { "cwd": "${workspaceFolder}" },
+      "isBackground": true,
+      "problemMatcher": [],
+      "presentation": { "reveal": "always", "panel": "dedicated" }
+    },
+    {
+      "label": "Daily Sadaqah: check ports",
+      "detail": "Report what is listening on 3000/4000",
+      "type": "shell",
+      "command": "pnpm check:ports",
+      "options": { "cwd": "${workspaceFolder}" },
+      "problemMatcher": [],
+      "presentation": { "reveal": "always", "panel": "shared", "clear": true }
+    },
+    {
+      "label": "Daily Sadaqah: free ports",
+      "detail": "Stop whatever holds 3000/4000 (often another project's dev server)",
+      "type": "shell",
+      "command": "pnpm free:ports",
+      "options": { "cwd": "${workspaceFolder}" },
+      "problemMatcher": [],
+      "presentation": { "reveal": "always", "panel": "shared", "clear": true }
+    }
+  ]
+}

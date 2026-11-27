@@ -1,0 +1,7 @@
+shadow-xs => apps\web\app\account\page.tsx x2, apps\web\app\admin\page.tsx x2, apps\web\app\blood-donors\page.tsx x7, apps\web\app\donate\page.tsx x4, apps\web\app\help-requests\page.tsx x3, apps\web\app\login\page.tsx x6, apps\web\app\page.tsx x7, apps\web\app\projects\page.tsx x4, apps\web\app\transparency\page.tsx x5, apps\web\components\admin\SiteContentEditor.tsx x1, apps\web\components\layout\Navbar.tsx x3
+animate-fadeIn => apps\web\components\layout\Navbar.tsx x1
+scale-102 => apps\web\app\page.tsx x1
+shadow-2xs => apps\web\app\login\page.tsx x1
+focus-visible: => none
+aria-expanded => apps\web\components\admin\SiteContentEditor.tsx x1
+aria-current => none

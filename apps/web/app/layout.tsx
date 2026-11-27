@@ -1,19 +1,26 @@
 import React from 'react';
+import type { Metadata } from 'next';
 import './globals.css';
 import { Navbar } from '../components/layout/Navbar';
 import { Footer } from '../components/layout/Footer';
+import { SiteContentProvider } from '../components/providers/SiteContentProvider';
+import { getSiteContent } from '../lib/site-content';
 
-export const metadata = {
-  title: 'ডেইলি সাদাকা (Daily Sadaqah) — প্রতিদিনের ছোট্ট দান, কারও জীবনে বড় পরিবর্তন',
-  description:
-    'বাংলাদেশের সাধারণ মানুষের জন্য সহজ, স্বচ্ছ ও নিরাপদ ইসলামিক চ্যারিটি এবং মানবিক সহায়তা প্ল্যাটফর্ম।',
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const content = await getSiteContent();
+  return {
+    title: content['site.metaTitle'],
+    description: content['site.metaDescription'],
+  };
+}
 
-export default function RootLayout({
+export default async function RootLayout({
   children,
 }: {
   children: React.ReactNode;
 }) {
+  const content = await getSiteContent();
+
   return (
     <html lang="bn">
       <head>
@@ -25,9 +32,13 @@ export default function RootLayout({
         />
       </head>
       <body className="min-h-screen flex flex-col bg-surfaceBg text-textMain">
-        <Navbar />
-        <main className="flex-1">{children}</main>
-        <Footer />
+        <SiteContentProvider content={content}>
+          <Navbar content={content} />
+          <main id="main-content" tabIndex={-1} className="flex-1">
+            {children}
+          </main>
+          <Footer />
+        </SiteContentProvider>
       </body>
     </html>
   );

@@ -1,6 +1,7 @@
 'use client';
 
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
+import Link from 'next/link';
 import { apiRequest } from '../../lib/api-client';
 import { formatBdt } from '../../lib/format';
 
@@ -36,6 +37,28 @@ export default function DonatePage() {
     nagad: '01681253714',
   });
   const [copiedKey, setCopiedKey] = useState<string | null>(null);
+  const bkashCardRef = useRef<HTMLDivElement>(null);
+  const nagadCardRef = useRef<HTMLDivElement>(null);
+
+  // Arrow keys move the selection between the two payment options, which is the
+  // keyboard behaviour screen-reader users expect from a radiogroup.
+  function handleProviderArrowKeys(
+    e: React.KeyboardEvent<HTMLDivElement>,
+    current: 'BKASH' | 'NAGAD'
+  ) {
+    if (
+      e.key !== 'ArrowRight' &&
+      e.key !== 'ArrowDown' &&
+      e.key !== 'ArrowLeft' &&
+      e.key !== 'ArrowUp'
+    ) {
+      return;
+    }
+    e.preventDefault();
+    const next: 'BKASH' | 'NAGAD' = current === 'BKASH' ? 'NAGAD' : 'BKASH';
+    setProvider(next);
+    (next === 'BKASH' ? bkashCardRef : nagadCardRef).current?.focus();
+  }
 
   useEffect(() => {
     // Read query parameters (?project=... & ?amount=...)
@@ -127,10 +150,22 @@ export default function DonatePage() {
         </div>
 
         {/* 1. Official Receiving Payment Cards (bKash & Nagad) */}
-        <div className="grid sm:grid-cols-2 gap-4 mb-8">
+        <div className="grid sm:grid-cols-2 gap-4 mb-8" role="radiogroup" aria-label="পেমেন্ট মাধ্যম নির্বাচন">
           {/* bKash Card */}
           <div
+            ref={bkashCardRef}
+            role="radio"
+            aria-checked={provider === 'BKASH'}
+            tabIndex={provider === 'BKASH' ? 0 : -1}
             onClick={() => setProvider('BKASH')}
+            onKeyDown={(e) => {
+              if (e.key === 'Enter' || e.key === ' ') {
+                e.preventDefault();
+                setProvider('BKASH');
+                return;
+              }
+              handleProviderArrowKeys(e, 'BKASH');
+            }}
             className={`cursor-pointer rounded-2xl p-5 border-2 transition-all relative ${
               provider === 'BKASH'
                 ? 'border-[#E2136E] bg-white shadow-md ring-2 ring-[#E2136E]/20'
@@ -187,7 +222,19 @@ export default function DonatePage() {
 
           {/* Nagad Card */}
           <div
+            ref={nagadCardRef}
+            role="radio"
+            aria-checked={provider === 'NAGAD'}
+            tabIndex={provider === 'NAGAD' ? 0 : -1}
             onClick={() => setProvider('NAGAD')}
+            onKeyDown={(e) => {
+              if (e.key === 'Enter' || e.key === ' ') {
+                e.preventDefault();
+                setProvider('NAGAD');
+                return;
+              }
+              handleProviderArrowKeys(e, 'NAGAD');
+            }}
             className={`cursor-pointer rounded-2xl p-5 border-2 transition-all relative ${
               provider === 'NAGAD'
                 ? 'border-[#F7941D] bg-white shadow-md ring-2 ring-[#F7941D]/20'
@@ -265,7 +312,9 @@ export default function DonatePage() {
               </span>
               <div>
                 <div className="font-bold text-darkGreen">Send Money</div>
-                <div className="text-textMuted text-[11px] mt-0.5">01681253714 নম্বরে টাকা পাঠান</div>
+                <div className="text-textMuted text-[11px] mt-0.5">
+                  {receivingNumbers.bkash} নম্বরে টাকা পাঠান
+                </div>
               </div>
             </div>
 
@@ -475,12 +524,12 @@ export default function DonatePage() {
                   আপনার জমা দেওয়া তথ্য অ্যাডমিন প্যানেলে যাচাই চলছে। অ্যাডমিন ট্রানজেকশন নিশ্চিত করলে তা সরাসরি প্রকল্প ও স্বচ্ছতা তহবিলে প্রদর্শিত হবে।
                 </p>
                 <div className="pt-2 flex gap-3">
-                  <a
+                  <Link
                     href="/account"
                     className="inline-block px-4 py-1.5 rounded-lg bg-primary text-white text-xs font-bold hover:bg-darkGreen transition-colors"
                   >
                     আমার দানের ইতিহাস দেখুন →
-                  </a>
+                  </Link>
                 </div>
               </div>
             )}

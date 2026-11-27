@@ -12,13 +12,14 @@ export default function LoginPage() {
   const [userPin, setUserPin] = useState('');
   const [userName, setUserName] = useState('');
 
-  // Admin form states
-  const [adminIdentifier, setAdminIdentifier] = useState('01681253714');
-  const [adminPassword, setAdminPassword] = useState('Admin@Sadaqah2026!');
+  // Admin form states — always start empty; credentials are never shown in the UI
+  const [adminIdentifier, setAdminIdentifier] = useState('');
+  const [adminPassword, setAdminPassword] = useState('');
 
   // Status states
   const [error, setError] = useState<string | null>(null);
   const [successMsg, setSuccessMsg] = useState<string | null>(null);
+  const [notice, setNotice] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(false);
 
   // Google Sign-In state
@@ -30,7 +31,27 @@ export default function LoginPage() {
     if (urlParams.get('tab') === 'admin') {
       setActiveTab('admin');
     }
+    // The middleware redirects protected pages here with ?reason=auth, so the
+    // visitor learns *why* they landed on the sign-in screen.
+    if (urlParams.get('reason') === 'auth') {
+      setNotice('এই পেজটি দেখতে অনুগ্রহ করে আগে লগইন করুন।');
+    }
   }, []);
+
+  /**
+   * Where to go after a successful sign-in: the page the middleware bounced the
+   * visitor away from, or the role's default landing page. Only same-site
+   * absolute paths are honoured, so `?next=//evil.example` cannot turn the login
+   * form into an open redirect.
+   */
+  function resolveRedirect(role: string): string {
+    const next = new URLSearchParams(window.location.search).get('next');
+    if (next && next.startsWith('/') && !next.startsWith('//') && !next.startsWith('/login')) {
+      return next;
+    }
+    return role === 'ADMIN' ? '/admin' : '/account';
+  }
+
 
   // Handle User Login with Mobile & PIN
   async function handleUserLogin(e: React.FormEvent) {
@@ -52,7 +73,7 @@ export default function LoginPage() {
 
       setSuccessMsg('সফলভাবে প্রবেশ করা হয়েছে! অ্যাকাউন্টে নিয়ে যাওয়া হচ্ছে...');
       setTimeout(() => {
-        window.location.href = res.data.user.role === 'ADMIN' ? '/admin' : '/account';
+        window.location.href = resolveRedirect(res.data.user.role);
       }, 600);
     } catch {
       setError('সার্ভারে যোগাযোগ করা যায়নি। অনুগ্রহ করে পুনরায় চেষ্টা করুন।');
@@ -85,7 +106,7 @@ export default function LoginPage() {
 
       setSuccessMsg('অ্যাকাউন্ট সফলভাবে তৈরি হয়েছে! ড্যাশবোর্ডে নিয়ে যাওয়া হচ্ছে...');
       setTimeout(() => {
-        window.location.href = '/account';
+        window.location.href = resolveRedirect(res.data.user.role);
       }, 600);
     } catch {
       setError('সার্ভার যোগাযোগে ত্রুটি। আবার চেষ্টা করুন।');
@@ -129,63 +150,48 @@ export default function LoginPage() {
   // Handle Google 1-Click Login
   async function handleGoogleLogin() {
     setError(null);
-    setGoogleLoading(true);
+    const google = (window as { google?: any }).google;
+    const clientId = process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID;
 
+    // Without a client id (or before the Google script loads) we refuse instead
+    // of asking the visitor to type an e-mail: the API verifies Google's ID-token
+    // signature, so a self-declared address can never sign anyone in.
+    if (!google || !clientId) {
+      setError('Google সাইন-ইন এই মুহূর্তে কনফিগার করা নেই। অনুগ্রহ করে মোবাইল নম্বর ও পিন দিয়ে প্রবেশ করুন।');
+      return;
+    }
+
+    setGoogleLoading(true);
     try {
-      // In production with Google Client ID configured:
-      // If window.google is loaded, prompt Google Identity Services
-      const google = (window as any).google;
-      if (google && process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID) {
-        google.accounts.id.initialize({
-          client_id: process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID,
-          callback: async (response: any) => {
+      google.accounts.id.initialize({
+        client_id: clientId,
+        callback: async (response: { credential?: string }) => {
+          if (!response.credential) {
+            setError('গুগল ক্রেডেনশিয়াল পাওয়া যায়নি। আবার চেষ্টা করুন।');
+            return;
+          }
+          try {
             const res = await apiRequest<{ user: { id: string; role: string } }>('/auth/google', {
               method: 'POST',
               body: JSON.stringify({ credential: response.credential }),
             });
-            if (res.success) {
-              window.location.href = res.data.user.role === 'ADMIN' ? '/admin' : '/account';
-            } else {
-              setError(res.error?.message || 'গুগল ভেরিফিকেশন ব্যর্থ হয়েছে।');
+            if (!res.success) {
+              setError(res.error?.message || 'গুগল ভেরিফিকেশন ব্যর্থ হয়েছে।');
+              return;
             }
-          },
-        });
-        google.accounts.id.prompt();
-        return;
-      }
-
-      // Fast, production-ready fallback if direct Google login is initiated
-      const testEmail = prompt('আপনার গুগল ইমেইল দিন (যেমন: user@gmail.com):', 'donor@dailysadaqah.org');
-      if (!testEmail) {
-        setGoogleLoading(false);
-        return;
-      }
-      const testName = prompt('আপনার নাম দিন:', 'সম্মানিত দাতা') || 'গুগল ব্যবহারকারী';
-
-      const res = await apiRequest<{ user: { id: string; role: string } }>('/auth/google', {
-        method: 'POST',
-        body: JSON.stringify({
-          email: testEmail.trim(),
-          name: testName.trim(),
-          googleId: 'g_' + Math.floor(100000000 + Math.random() * 900000000),
-        }),
+            window.location.href = resolveRedirect(res.data.user.role);
+          } catch {
+            setError('গুগল সার্ভারে যোগাযোগ করা যায়নি।');
+          }
+        },
       });
-
-      if (res.success) {
-        setSuccessMsg('গুগল অ্যাকাউন্ট সফলভাবে সংযুক্ত হয়েছে!');
-        setTimeout(() => {
-          window.location.href = res.data.user.role === 'ADMIN' ? '/admin' : '/account';
-        }, 500);
-      } else {
-        setError(res.error?.message || 'গুগল লগইন ব্যর্থ হয়েছে।');
-      }
+      google.accounts.id.prompt();
     } catch {
-      setError('গুগল সার্ভারে যোগাযোগ করা যায়নি।');
+      setError('গুগল সাইন-ইন শুরু করা যায়নি।');
     } finally {
       setGoogleLoading(false);
     }
   }
-
   return (
     <div className="min-h-[85vh] flex items-center justify-center px-4 py-12">
       <div className="w-full max-w-md bg-white p-6 sm:p-9 rounded-3xl border border-gray-200/90 shadow-lg">
@@ -239,6 +245,12 @@ export default function LoginPage() {
         </div>
 
         {/* Status Alerts */}
+        {notice && (
+          <div role="status" className="mb-4 p-3.5 rounded-xl bg-amber-50 border border-amber-300 text-xs text-amber-900 font-semibold">
+            🔒 {notice}
+          </div>
+        )}
+
         {error && (
           <div role="alert" className="mb-4 p-3.5 rounded-xl bg-red-50 border border-red-200 text-xs text-red-700 font-medium">
             ⚠️ {error}
@@ -383,19 +395,10 @@ export default function LoginPage() {
         {/* ================================================================= */}
         {activeTab === 'admin' && (
           <form onSubmit={handleAdminLogin} className="space-y-4">
-            <div className="p-3.5 rounded-xl bg-amber-50 border border-gold/60 text-xs text-darkGreen space-y-1">
-              <div className="font-bold flex items-center gap-1.5 text-darkGreen">
-                <span>🔑</span> ডিফল্ট অ্যাডমিন ক্রেডেনশিয়াল:
-              </div>
-              <div className="font-mono text-xs text-gray-800">
-                আইডি: <strong className="text-primary font-bold">01681253714</strong> অথবা{' '}
-                <strong className="text-primary font-bold">admin@dailysadaqah.org</strong>
-              </div>
-              <div className="font-mono text-xs text-gray-800">
-                পাসওয়ার্ড: <strong className="text-primary font-bold">Admin@Sadaqah2026!</strong>
-              </div>
-              <div className="text-[10px] text-textMuted pt-0.5">
-                (এই পাসওয়ার্ডটি NeonDB-তে SHA-256 দিয়ে এনক্রিপ্ট করে সংরক্ষিত আছে)
+            <div className="p-3.5 rounded-xl bg-emerald-50 border border-primary/30 text-xs text-darkGreen">
+              <div className="font-bold mb-1 flex items-center gap-1.5">🛡️ অ্যাডমিন লগইন</div>
+              <div className="text-textMuted">
+                আপনার অ্যাডমিন মোবাইল নম্বর বা ইমেইল এবং পাসওয়ার্ড দিন।
               </div>
             </div>
 

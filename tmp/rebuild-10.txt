@@ -1,0 +1,80 @@
+
+  // --------------------------------------------------------------------------
+  // Help Request Submit
+  // --------------------------------------------------------------------------
+  if (path === 'help-requests') {
+    const user = await getSessionUser(request);
+    if (!user) return unauthorized('সাহায্যের আবেদন জমা দিতে আগে লগইন করুন।');
+
+    const title = cleanText(body.title, 120);
+    const description = cleanMultiline(body.description, 2000);
+    const applicantName = cleanText(body.applicantName, 80);
+    const applicantPhone = parseBdPhone(body.applicantPhone);
+    const requiredAmountBdt = parseBdtAmount(body.requiredAmountBdt, { min: 100, max: 10_000_000 });
+
+    if (title.length < 5) return badRequest('আবেদনের শিরোনাম কমপক্ষে ৫ অক্ষরের হতে হবে।');
+    if (description.length < 20) return badRequest('আবেদনের বিবরণ কমপক্ষে ২০ অক্ষরের হতে হবে।');
+    if (!requiredAmountBdt) {
+      return badRequest('প্রয়োজনীয় পরিমাণ ৳১০০ থেকে ৳১,০০,০০,০০০ এর মধ্যে পূর্ণসংখ্যায় দিন।');
+    }
+    if (!applicantName) return badRequest('আবেদনকারীর নাম লিখুন।');
+    if (!applicantPhone) return badRequest('সঠিক মোবাইল নম্বর দিন (যেমন: 017XXXXXXXX)।');
+
+    const categoryInput = typeof body.category === 'string' ? body.category.trim().toUpperCase() : '';
+    const category: HelpCategoryValue = HELP_CATEGORIES.includes(categoryInput as HelpCategoryValue)
+      ? (categoryInput as HelpCategoryValue)
+      : 'OTHER';
+
+    try {
+      // A single account may not flood the review queue with applications.
+      if (await isRateLimited(`help-request:${user.id}`, 5, 24 * 60 * 60 * 1000)) {
+        return NextResponse.json(
+          {
+            success: false,
+            error: {
+              code: 'RATE_LIMITED',
+              message: 'আপনি ইতিমধ্যে কয়েকটি আবেদন জমা দিয়েছেন। ২৪ ঘণ্টা পর আবার চেষ্টা করুন।',
+            },
+          },
+          { status: 429 }
+        );
+      }
+
+      const helpRequest = await prisma.helpRequest.create({
+        data: {
+          applicantId: user.id,
+          title,
+          description,
+          category,
+          district: cleanText(body.district, 60) || 'ঢাকা',
+          area: cleanText(body.area, 80) || 'সদর',
+          requiredAmountBdt,
+          applicantName,
+          applicantPhone: applicantPhone.e164,
+          status: 'PENDING',
+          // An application stays private until a human reviewer approves it.
+          publicVisibility: false,
+        },
+      });
+
+      return NextResponse.json({
+        success: true,
+        data: {
+          message: 'আপনার সাহায্যের আবেদন জমা হয়েছে। অ্যাডমিন টিম যাচাই করে এটি অনুমোদন করবেন।',
+          helpRequest: {
+            id: helpRequest.id,
+            title: helpRequest.title,
+            category: helpRequest.category,
+            district: helpRequest.district,
+            area: helpRequest.area,
+            requiredAmountBdt: Number(helpRequest.requiredAmountBdt),
+            status: helpRequest.status,
+            publicVisibility: helpRequest.publicVisibility,
+            createdAt: helpRequest.createdAt.toISOString(),
+          },
+        },
+      });
+    } catch (e: unknown) {
+      return NextResponse.json({ success: false, error: { message: (e as Error).message } }, { status: 500 });
+    }
+  }

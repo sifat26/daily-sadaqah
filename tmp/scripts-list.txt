@@ -1,0 +1,12 @@
+build-all.mjs
+build-package.mjs
+deploy-db.mjs
+dev-ports.mjs
+dev-run.mjs
+lint-all.mjs
+package-zip.mjs
+reset-demo-data.mjs
+run-tests.mjs
+seed-neon.mjs
+test-real-auth-admin.mjs
+typecheck-all.mjs

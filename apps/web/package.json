@@ -3,9 +3,9 @@
   "version": "1.0.0",
   "private": true,
   "scripts": {
-    "dev": "next dev -p 3000",
+    "dev": "node ../../scripts/dev-run.mjs web",
     "build": "next build",
-    "start": "next start -p 3000",
+    "start": "node ../../scripts/dev-run.mjs web --prod",
     "lint": "node ../../scripts/lint-all.mjs",
     "test": "node ../../scripts/run-tests.mjs --suite=e2e"
   },

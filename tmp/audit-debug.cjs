@@ -1,0 +1,11 @@
+const fs = require('fs');
+const out = [];
+const src = fs.readFileSync('apps/web/app/api/[...slug]/route.ts', 'utf8');
+const lines = src.split(/\r?\n/);
+out.push('lines: ' + lines.length);
+const adminLines = lines.filter((l) => l.includes("'admin/"));
+out.push('lines containing admin/: ' + adminLines.length);
+adminLines.slice(0, 40).forEach((l) => out.push('  ' + l.trim().slice(0, 90)));
+const marks = lines.filter((l) => /path (===|\.startsWith)\('admin\//.test(l));
+out.push('marks: ' + marks.length);
+fs.writeFileSync('tmp/audit-debug.txt', out.join('\n'));

@@ -8,9 +8,11 @@
     "packages/*"
   ],
   "scripts": {
-    "dev": "pnpm --parallel -r dev",
-    "dev:web": "pnpm --filter @daily-sadaqah/web dev",
-    "dev:api": "pnpm --filter @daily-sadaqah/api dev",
+    "dev": "node scripts/dev-ports.mjs && pnpm --parallel -r dev",
+    "dev:web": "node scripts/dev-run.mjs web",
+    "dev:api": "node scripts/dev-run.mjs api",
+    "check:ports": "node scripts/dev-ports.mjs",
+    "free:ports": "node scripts/dev-ports.mjs --kill",
     "build": "node scripts/build-all.mjs",
     "build:shared": "pnpm --filter @daily-sadaqah/shared build",
     "build:api": "pnpm --filter @daily-sadaqah/api build",
@@ -26,6 +28,7 @@
     "db:migrate": "prisma migrate deploy --schema=prisma/schema.prisma",
     "db:migrate:dev": "prisma migrate dev --schema=prisma/schema.prisma",
     "db:seed": "tsx prisma/seed.ts --confirm-seed",
+    "db:reset-demo": "node scripts/reset-demo-data.mjs",
     "admin:bootstrap": "tsx prisma/bootstrap-admin.ts",
     "package:zip": "node scripts/package-zip.mjs"
   },

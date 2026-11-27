@@ -1,0 +1,29 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "Daily Sadaqah: run web",
+      "type": "node-terminal",
+      "request": "launch",
+      "command": "pnpm dev:web",
+      "cwd": "${workspaceFolder}",
+      "preLaunchTask": "Daily Sadaqah: check ports"
+    },
+    {
+      "name": "Daily Sadaqah: run api",
+      "type": "node-terminal",
+      "request": "launch",
+      "command": "pnpm dev:api",
+      "cwd": "${workspaceFolder}",
+      "preLaunchTask": "Daily Sadaqah: check ports"
+    },
+    {
+      "name": "Daily Sadaqah: run web + api",
+      "type": "node-terminal",
+      "request": "launch",
+      "command": "pnpm dev",
+      "cwd": "${workspaceFolder}",
+      "preLaunchTask": "Daily Sadaqah: check ports"
+    }
+  ]
+}

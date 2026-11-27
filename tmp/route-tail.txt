@@ -1,0 +1,21 @@
+2200|        })
+2201|        .catch(() => undefined);
+2202|      return NextResponse.json({ success: true, data: updated });
+2203|    } catch (e: unknown) {
+2204|      return NextResponse.json({ success: false, error: { message: (e as Error).message } }, { status: 500 });
+2205|    }
+2206|  }
+2207|
+2208|  return NextResponse.json(
+2209|    { success: false, error: { code: 'NOT_FOUND', message: `Route PATCH /api/${path} not found` } },
+2210|    { status: 404 }
+2211|  );
+2212|}
+2213|
+2214|export async function PUT(
+2215|  request: NextRequest,
+2216|  { params }: { params: { slug: string[] } }
+2217|) {
+2218|  return POST(request, { params });
+2219|}
+2220|

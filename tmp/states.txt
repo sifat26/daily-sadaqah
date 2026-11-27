@@ -1,0 +1,15 @@
+===== apps/web/app/blood-donors/page.tsx lines=227
+30|const [isLoading, setIsLoading] = useState(false);
+141|{isLoading ? (
+145|) : donors.length === 0 ? (
+149|{content['bloodDonorsPage.emptyTitle']}
+152|{content['bloodDonorsPage.emptyDescription']}
+===== apps/web/app/help-requests/page.tsx lines=125
+24|const [isLoading, setIsLoading] = useState(false);
+59|{isLoading ? (
+63|) : requests.length === 0 ? (
+67|{content['helpRequestsPage.emptyTitle']}
+70|{content['helpRequestsPage.emptyDescription']}
+===== apps/web/app/projects/page.tsx lines=121
+49|{projects.length === 0 ? (
+53|{content['projectsPage.emptyMessage']}

@@ -259,7 +259,7 @@ export default function UserAccountPage() {
         <div>
           <h1 className="text-3xl font-bold text-darkGreen mb-1">আমার অ্যাকাউন্ট</h1>
           <p className="text-sm text-textMuted">
-            {user ? `লগইনকৃত মোবাইল: ${user.phone} (${user.name || 'সম্মানিত সদস্য'})` : 'আপনার ব্যক্তিগত তথ্য ও দানের বিবরণ'}
+            আপনার ব্যক্তিগত তথ্য ও দানের বিবরণ
           </p>
         </div>
         <a

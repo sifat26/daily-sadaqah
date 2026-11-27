@@ -1,0 +1,124 @@
+== apps/web/app/blood-donors/page.tsx 22-50
+22|const BLOOD_GROUPS = ['A+', 'A-', 'B+', 'B-', 'AB+', 'AB-', 'O+', 'O-'];
+23|
+24|export default function BloodDonorsPage() {
+25|  const content = useSiteContent();
+26|  const [donors, setDonors] = useState<PublicDonor[]>([]);
+27|  const [bloodGroup, setBloodGroup] = useState('');
+28|  const [district, setDistrict] = useState('');
+29|  const [area, setArea] = useState('');
+30|  const [isLoading, setIsLoading] = useState(false);
+31|
+32|  async function loadDonors() {
+33|    setIsLoading(true);
+34|    try {
+35|      const params = new URLSearchParams();
+36|      if (bloodGroup) params.set('bloodGroup', bloodGroup);
+37|      if (district) params.set('district', district);
+38|      if (area) params.set('area', area);
+39|      const res = await apiRequest<PublicDonor[]>(`/blood-donors?${params.toString()}`);
+40|      if (res.success) setDonors(res.data);
+41|    } finally {
+42|      setIsLoading(false);
+43|    }
+44|  }
+45|
+46|  useEffect(() => {
+47|    void loadDonors();
+48|  }, [bloodGroup, district, area]);
+49|
+50|  return (
+== apps/web/app/blood-donors/page.tsx 136-172
+136|          </div>
+137|        </div>
+138|      </div>
+139|
+140|      {/* Donors Grid */}
+141|      {isLoading ? (
+142|        <div className="text-center py-12 text-textMuted text-sm">
+143|          {content['bloodDonorsPage.loading']}
+144|        </div>
+145|      ) : donors.length === 0 ? (
+146|        <div className="bg-white rounded-2xl p-8 border border-gray-200 text-center space-y-2">
+147|          <div className="text-3xl">🩸</div>
+148|          <div className="font-bold text-darkGreen text-base">
+149|            {content['bloodDonorsPage.emptyTitle']}
+150|          </div>
+151|          <p className="text-xs text-textMuted">
+152|            {content['bloodDonorsPage.emptyDescription']}
+153|          </p>
+154|        </div>
+155|      ) : (
+156|        <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-5">
+157|          {donors.map((d) => (
+158|            <div
+159|              key={d.id}
+160|              className="bg-white rounded-2xl border border-gray-200 p-5 shadow-xs flex flex-col justify-between hover:border-red-300 hover:shadow-sm transition-all"
+161|            >
+162|              <div>
+163|                <div className="flex items-center gap-3 mb-4">
+164|                  <div className="w-12 h-12 rounded-xl bg-red-600 text-white font-extrabold flex items-center justify-center text-lg shadow-xs shrink-0">
+165|                    {d.bloodGroup}
+166|                  </div>
+167|                  <div>
+168|                    <h2 className="font-bold text-darkGreen text-base leading-tight">
+169|                      {d.displayName}
+170|                    </h2>
+171|                    <span className="text-xs text-textMuted block mt-0.5">
+172|                      📍 {d.area}, {d.district}
+== apps/web/app/help-requests/page.tsx 18-45
+18|  status: string;
+19|}
+20|
+21|export default function HelpRequestsPage() {
+22|  const content = useSiteContent();
+23|  const [requests, setRequests] = useState<PublicHelpRequest[]>([]);
+24|  const [isLoading, setIsLoading] = useState(false);
+25|
+26|  useEffect(() => {
+27|    setIsLoading(true);
+28|    void apiRequest<PublicHelpRequest[]>('/help-requests')
+29|      .then((res) => {
+30|        if (res.success) setRequests(res.data);
+31|      })
+32|      .finally(() => setIsLoading(false));
+33|  }, []);
+34|
+35|  return (
+36|    <div className="max-w-6xl mx-auto px-4 py-10 space-y-8">
+37|      {/* Header */}
+38|      <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
+39|        <div>
+40|          <span className="inline-block px-3 py-1 rounded-full bg-emerald-100 text-darkGreen font-bold text-xs uppercase tracking-wider mb-2">
+41|            {content['helpRequestsPage.badge']}
+42|          </span>
+43|          <h1 className="text-3xl sm:text-4xl font-extrabold text-darkGreen tracking-tight">
+44|            {content['helpRequestsPage.title']}
+45|          </h1>
+== apps/web/app/help-requests/page.tsx 55-80
+55|        </Link>
+56|      </div>
+57|
+58|      {/* Requests Grid */}
+59|      {isLoading ? (
+60|        <div className="text-center py-12 text-textMuted text-sm">
+61|          {content['helpRequestsPage.loading']}
+62|        </div>
+63|      ) : requests.length === 0 ? (
+64|        <div className="bg-white rounded-2xl p-8 border border-gray-200 text-center space-y-2">
+65|          <div className="text-3xl">🤝</div>
+66|          <div className="font-bold text-darkGreen text-base">
+67|            {content['helpRequestsPage.emptyTitle']}
+68|          </div>
+69|          <p className="text-xs text-textMuted">
+70|            {content['helpRequestsPage.emptyDescription']}
+71|          </p>
+72|        </div>
+73|      ) : (
+74|        <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
+75|          {requests.map((r) => (
+76|            <div
+77|              key={r.id}
+78|              className="bg-white rounded-2xl border border-gray-200 p-6 shadow-xs flex flex-col justify-between hover:border-primary/50 hover:shadow-sm transition-all"
+79|            >
+80|              <div>

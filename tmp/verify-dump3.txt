@@ -1,0 +1,11 @@
+40|
+41|ƒ Middleware                             27 kB
+42|
+43|○  (Static)   prerendered as static content
+44|ƒ  (Dynamic)  server-rendered on demand
+45|
+46|build-exit=0 
+47|[smoke] 
+48|smoke-exit=0 
+49|DONE 
+50|

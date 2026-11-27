@@ -1,0 +1,6 @@
+lines 24
+PASS  GET /projects (renders)  {"status":200,"shell":true,"crashed":false,"snippet":"<!DOCTYPE html><html lang
+PASS  GET /transparency (renders)  {"status":200,"shell":true,"crashed":false,"snippet":"<!DOCTYPE html><html 
+PASS  GET /login (renders)  {"status":200,"shell":true,"crashed":false,"snippet":"<!DOCTYPE html><html lang=\"
+
+ALL SMOKE CHECKS PASSED

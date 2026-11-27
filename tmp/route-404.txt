@@ -1,0 +1,40 @@
+--
+552|        where: { slug },
+553|        include: { updates: true },
+554|      });
+555|      if (!p || p.deletedAt) return NextResponse.json({ success: false, error: { message: 'Project not found' } }, { status: 404 });
+556|      return NextResponse.json({
+557|        success: true,
+558|        data: {
+559|          id: p.id,
+560|          name: p.name,
+--
+574|        },
+575|      });
+576|    } catch {
+577|      return NextResponse.json({ success: false, error: { message: 'Project not found' } }, { status: 404 });
+578|    }
+579|  }
+580|
+581|  // 5. /api/blood-donors
+582|  if (path === 'blood-donors') {
+--
+1758|  if (path.startsWith('admin/donations/') && path.endsWith('/approve')) {
+1759|    const id = path.split('/')[2];
+1760|    try {
+1761|      const donation = await prisma.donation.findUnique({ where: { id } });
+1762|      if (!donation) return NextResponse.json({ success: false, error: { message: 'দান পাওয়া যায়নি।' } }, { status: 404 });
+1763|
+1764|      const { user: approveAdmin, error: approveError } = await requirePermission(request, PERMISSIONS.DONATION_REVIEW);
+1765|      if (!approveAdmin) return approveError;
+1766|
+--
+1799|  if (path.startsWith('admin/donations/') && path.endsWith('/reject')) {
+1800|    const id = path.split('/')[2];
+1801|    try {
+1802|      const donation = await prisma.donation.findUnique({ where: { id } });
+1803|      if (!donation) return NextResponse.json({ success: false, error: { message: 'দান পাওয়া যায়নি।' } }, { status: 404 });
+1804|
+1805|      const { user: rejectAdmin, error: rejectError } = await requirePermission(request, PERMISSIONS.DONATION_REVIEW);
+1806|      if (!rejectAdmin) return rejectError;
+1807|

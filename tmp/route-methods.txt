@@ -1,0 +1,7 @@
+418|export async function GET(
+1058|{ success: false, error: { code: 'NOT_FOUND', message: `Route GET /api/${path} not found` } },
+1066|export async function POST(
+2157|{ success: false, error: { code: 'NOT_FOUND', message: `Route POST /api/${path} not found` } },
+2165|export async function PATCH(
+2209|{ success: false, error: { code: 'NOT_FOUND', message: `Route PATCH /api/${path} not found` } },
+2214|export async function PUT(

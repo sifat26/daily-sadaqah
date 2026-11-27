@@ -1,0 +1,9 @@
+G:\Personal project\daily-sadaqah-fullstack\daily-sadaqah\apps\api\src\app.ts
+G:\Personal project\daily-sadaqah-fullstack\daily-sadaqah\apps\api\src\config
+G:\Personal project\daily-sadaqah-fullstack\daily-sadaqah\apps\api\src\server.ts
+G:\Personal project\daily-sadaqah-fullstack\daily-sadaqah\apps\api\src\services
+G:\Personal project\daily-sadaqah-fullstack\daily-sadaqah\apps\api\src\config\env.ts
+G:\Personal project\daily-sadaqah-fullstack\daily-sadaqah\apps\api\src\services\db.ts
+G:\Personal project\daily-sadaqah-fullstack\daily-sadaqah\apps\api\src\services\fixtures.ts
+G:\Personal project\daily-sadaqah-fullstack\daily-sadaqah\apps\api\src\services\otp.ts
+G:\Personal project\daily-sadaqah-fullstack\daily-sadaqah\apps\api\src\services\storage.ts

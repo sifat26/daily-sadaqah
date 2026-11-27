@@ -1,0 +1,135 @@
+
+  // --------------------------------------------------------------------------
+  // Admin Read Endpoints — each one names the permission it needs, so a panel can
+  // only ever load data its role was actually granted.
+  // --------------------------------------------------------------------------
+  // 12. /api/admin/donations
+  if (path === 'admin/donations') {
+    const { error } = await requirePermission(request, PERMISSIONS.DONATION_REVIEW);
+    if (error) return error;
+
+    try {
+      const donations = await prisma.donation.findMany({
+        include: { project: { select: { name: true } } },
+        orderBy: { createdAt: 'desc' },
+      });
+      return NextResponse.json({
+        success: true,
+        data: donations.map((d) => ({
+          id: d.id,
+          projectName: d.project.name,
+          senderPhone: d.senderPhone,
+          donorName: d.donorName || 'সম্মানিত দাতা',
+          amountBdt: Number(d.amountBdt),
+          provider: d.provider,
+          transactionId: d.transactionId,
+          status: d.status,
+          isDailySadaqah: false,
+          createdAt: d.createdAt.toISOString(),
+        })),
+      });
+    } catch (e: unknown) {
+      return NextResponse.json({ success: false, error: { message: (e as Error).message } }, { status: 500 });
+    }
+  }
+
+  // 13. /api/admin/expenses
+  if (path === 'admin/expenses') {
+    const { error } = await requireAnyPermission(request, [
+      PERMISSIONS.EXPENSE_MANAGE,
+      PERMISSIONS.DONATION_REVIEW,
+    ]);
+    if (error) return error;
+
+    try {
+      const expenses = await prisma.expense.findMany({
+        include: { project: { select: { name: true } } },
+        orderBy: { expenseDate: 'desc' },
+      });
+      return NextResponse.json({
+        success: true,
+        data: expenses.map((e) => ({
+          id: e.id,
+          projectId: e.projectId,
+          projectName: e.project.name,
+          category: e.category,
+          amountBdt: Number(e.amountBdt),
+          expenseDate: e.expenseDate.toISOString().split('T')[0],
+          purpose: e.purpose,
+          recipientRef: e.recipientRef || undefined,
+          publicDisclosure: e.publicDisclosure,
+          status: e.status,
+          createdAt: e.createdAt.toISOString(),
+        })),
+      });
+    } catch (e: unknown) {
+      return NextResponse.json({ success: false, error: { message: (e as Error).message } }, { status: 500 });
+    }
+  }
+
+  // 14. /api/admin/help-requests
+  if (path === 'admin/help-requests') {
+    const { error } = await requirePermission(request, PERMISSIONS.HELP_REQUEST_REVIEW);
+    if (error) return error;
+
+    try {
+      const helpRequests = await prisma.helpRequest.findMany({
+        include: { documents: true },
+        orderBy: { createdAt: 'desc' },
+      });
+      return NextResponse.json({
+        success: true,
+        data: helpRequests.map((r) => ({
+          id: r.id,
+          applicantId: r.applicantId,
+          title: r.title,
+          description: r.description,
+          category: r.category,
+          district: r.district,
+          area: r.area,
+          requiredAmountBdt: Number(r.requiredAmountBdt),
+          applicantName: r.applicantName,
+          applicantPhone: r.applicantPhone,
+          status: r.status,
+          publicVisibility: r.publicVisibility,
+          adminNotes: r.adminNotes || undefined,
+          documents: r.documents.map((d) => ({
+            id: d.id,
+            fileName: d.fileName,
+            mimeType: d.mimeType,
+            isPrivate: d.isPrivate,
+          })),
+          createdAt: r.createdAt.toISOString(),
+        })),
+      });
+    } catch (e: unknown) {
+      return NextResponse.json({ success: false, error: { message: (e as Error).message } }, { status: 500 });
+    }
+  }
+
+  // 15. /api/admin/blood-donors
+  if (path === 'admin/blood-donors') {
+    const { error } = await requirePermission(request, PERMISSIONS.BLOOD_DONOR_MANAGE);
+    if (error) return error;
+
+    try {
+      const donors = await prisma.bloodDonor.findMany({ orderBy: { createdAt: 'desc' } });
+      return NextResponse.json({
+        success: true,
+        data: donors.map((d) => ({
+          id: d.id,
+          displayName: d.displayName,
+          bloodGroup: d.bloodGroup.replace('_POS', '+').replace('_NEG', '-'),
+          district: d.district,
+          area: d.area,
+          contactPhone: d.contactPhone,
+          publicPhoneConsent: d.publicPhoneConsent,
+          isAvailable: d.isAvailable,
+          isActive: d.isActive,
+          createdAt: d.createdAt.toISOString(),
+        })),
+      });
+    } catch (e: unknown) {
+      return NextResponse.json({ success: false, error: { message: (e as Error).message } }, { status: 500 });
+    }
+  }

@@ -1,0 +1,6 @@
+== apps/web/app/projects/[slug]/page.tsx
+23|href="/projects"
+40|href="/projects"
+90|<a
+91|href={`/donate?project=${encodeURIComponent(project.id)}`}
+95|</a>

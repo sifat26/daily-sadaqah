@@ -1,4 +1,5 @@
 import React from 'react';
+import Link from 'next/link';
 import { fetchProjectBySlug } from '../../../lib/api-client';
 import { formatBdt } from '../../../lib/format';
 
@@ -19,12 +20,12 @@ export default async function ProjectDetailPage({
         <p className="text-textMuted text-sm">
           আপনি যে প্রকল্পটির সন্ধান করছেন তা সরানো হয়েছে অথবা লিংকটি সঠিক নয়।
         </p>
-        <a
+        <Link
           href="/projects"
           className="inline-block px-5 py-2.5 rounded-xl bg-primary text-white font-bold text-sm"
         >
           সকল প্রকল্পসমূহ দেখুন →
-        </a>
+        </Link>
       </div>
     );
   }
@@ -36,13 +37,13 @@ export default async function ProjectDetailPage({
 
   return (
     <div className="max-w-4xl mx-auto px-4 py-10 space-y-6">
-      <a
+      <Link
         href="/projects"
         className="inline-flex items-center gap-1.5 text-xs font-bold text-primary hover:text-darkGreen transition-colors"
       >
-        <span>←</span>
+        <span aria-hidden="true">←</span>
         <span>সকল প্রকল্পে ফিরে যান</span>
-      </a>
+      </Link>
 
       <div className="bg-white rounded-3xl border border-gray-200/90 p-6 md:p-8 shadow-sm space-y-6">
         <div>
@@ -87,12 +88,12 @@ export default async function ProjectDetailPage({
             <span className="text-xs font-bold text-primary bg-white px-3 py-1 rounded-lg border border-gray-200">
               লক্ষ্যের {pct}% সম্পন্ন হয়েছে
             </span>
-            <a
+            <Link
               href={`/donate?project=${encodeURIComponent(project.id)}`}
               className="px-6 py-2.5 rounded-xl bg-primary hover:bg-darkGreen text-white font-bold text-sm shadow-sm transition-all"
             >
               এই প্রকল্পে সরাসরি দান করুন →
-            </a>
+            </Link>
           </div>
         </div>
 

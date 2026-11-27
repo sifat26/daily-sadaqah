@@ -1,0 +1,51 @@
+প্রকল্প পাতা — বর্ণনা',
+    help: 'শিরোনামের নিচের বর্ণনা।',
+    defaultValue:
+      'ডেইলি সাদাকা প্ল্যাটফর্মের প্রতিটি খাতের অনুদান সরাসরি মাঠপর্যায়ে অসহায় মানুষদের সেবায় ব্যয় করা হয়। আপনার সামর্থ্য অনুযায়ী যেকোনো খাতে অংশ নিন।',
+    multiline: true,
+    maxLength: 400,
+  },
+  {
+    key: 'projectsPage.emptyMessage',
+    section: 'projects',
+    label: 'প্রকল্প না থাকলে যে লেখা দেখাবে',
+    help: 'এখনো কোনো প্রকল্প যোগ করা না হলে এই লেখাটি দেখা যাবে।',
+    defaultValue: 'এখনো কোনো প্রকল্প যোগ করা হয়নি। শীঘ্রই নতুন প্রকল্প যুক্ত হবে, ইনশাআল্লাহ।',
+    multiline: true,
+    maxLength: 200,
+  },
+  {
+    key: 'projectsPage.numberLabel',
+    section: 'projects',
+    label: 'প্রকল্প পাতা — নম্বরের আগের লেখা',
+    help: 'প্রকল্প পাতার উপরে বিকাশ/নগদ নম্বরের আগে যে লেখা থাকে।',
+    defaultValue: 'বিকাশ ও নগদ পার্সোনাল নম্বর:',
+    maxLength: 60,
+  },
+  {
+    key: 'projectsPage.sendMoneyButton',
+    section: 'projects',
+    label: 'প্রকল্প পাতা — দান করার বোতাম
+=====
+  label: 'হিসাব পাতা — খরচের সংখ্যার পরের শব্দ',
+    help: 'যেমন “৫টি অনুমোদিত রেকর্ড”—এখানে শুধু “অনুমোদিত রেকর্ড” লিখুন।',
+    defaultValue: 'অনুমোদিত রেকর্ড',
+    maxLength: 40,
+  },
+  {
+    key: 'transparencyPage.evidenceFallback',
+    section: 'transparency',
+    label: 'হিসাব পাতা — ভাউচার না থাকলে যে লেখা',
+    help: 'কোনো খরচের ভাউচার ফাইল না থাকলে এই লেখাটি দেখা যাবে।',
+    defaultValue: 'ভাউচার সংরক্ষিত',
+    maxLength: 40,
+  },
+  {
+    key: 'transparencyPage.colProject',
+    section: 'transparency',
+    label: 'টেবিলের কলাম — প্রকল্পের নাম',
+    help: 'প্রকল্পভিত্তিক হিসাব টেবিলের প্রথম কলামের নাম।',
+    defaultValue: 'প্রকল্পের নাম',
+    maxLength: 40,
+  },
+ 

@@ -1,0 +1,18 @@
+35|            <ul className="space-y-2 text-xs text-emerald-100">
+36|              <li>
+37|                <Link
+38|                  href="/projects"
+39|                  className="hover:text-gold transition-colors">
+40|                  {content['footer.quickLink1']}
+41|                </Link>
+42|              </li>
+43|              <li>
+44|                <Link
+45|                  href="/transparency"
+46|                  className="hover:text-gold transition-colors">
+47|                  {content['footer.quickLink2']}
+48|                </Link>
+49|              </li>
+50|              <li>
+51|                <Link
+52|                  href="/blood-donors"

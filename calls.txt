@@ -1,0 +1,17 @@
+apps\web\app\account\page.tsx:162:      method: 'PUT',
+apps\web\app\account\page.tsx:179:      method: 'POST',
+apps\web\app\account\page.tsx:238:      method: 'POST',
+apps\web\app\account\page.tsx:931:                await apiRequest('/auth/logout', { method: 'POST', body: JSON.stringify({}) });
+apps\web\app\admin\page.tsx:230:      method: 'POST',
+apps\web\app\admin\page.tsx:252:      method: 'POST',
+apps\web\app\admin\page.tsx:283:        method: 'POST',
+apps\web\app\admin\page.tsx:302:      method: 'PATCH',
+apps\web\app\admin\page.tsx:339:      { method: 'POST', body: JSON.stringify({ content: payload }) }
+apps\web\app\admin\page.tsx:370:      { method: 'POST', body: JSON.stringify({}) }
+apps\web\app\admin\page.tsx:458:                  await apiRequest('/auth/logout', { method: 'POST', body: JSON.stringify({}) });
+apps\web\app\donate\page.tsx:79:        method: 'POST',
+apps\web\app\login\page.tsx:51:        method: 'POST',
+apps\web\app\login\page.tsx:80:        method: 'POST',
+apps\web\app\login\page.tsx:113:        method: 'POST',
+apps\web\app\login\page.tsx:150:              method: 'POST',
+apps\web\app\login\page.tsx:173:        method: 'POST',
